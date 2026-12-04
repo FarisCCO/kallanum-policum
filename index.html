@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kallanum Policum (കള്ളനും പോലീസും) — CASE FILE KP-001</title>
+
+  <!-- Open Graph & App Icon Meta Tags -->
+  <meta property="og:title" content="Kallanum Policum (കള്ളനും പോലീസും) — CASE FILE KP-001" />
+  <meta property="og:description" content="A Kerala Pass-and-Play & Online Mystery Game. Unfold your secret chit, bluff the Police, or catch the Kallan!" />
+  <meta property="og:type" content="website" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kallanum Policum" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23E8D9B0' stroke='%236B5B3E' stroke-width='6'/%3E%3Ctext x='50' y='44' font-family='monospace' font-weight='bold' font-size='18' fill='%231B1B1B' text-anchor='middle'%3EKP-001%3C/text%3E%3Crect x='14' y='54' width='72' height='24' rx='4' fill='none' stroke='%23B3261E' stroke-width='4' transform='rotate(-6 50 66)'/%3E%3Ctext x='50' y='71' font-family='sans-serif' font-weight='900' font-size='14' fill='%23B3261E' text-anchor='middle' transform='rotate(-6 50 66)'%3ESECRET%3C/text%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fonts: Stencil, Typewriter, and Malayalam -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Malayalam:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Optional Firebase SDK (Falls back seamlessly to local multi-tab BroadcastChannel if config is absent) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      onSnapshot,
+      collection,
+      query,
+      orderBy,
+      limit,
+      getDocs,
+      serverTimestamp,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.KPCloud = {
+      ready: false,
+      user: null,
+      db: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'kallanum-policum-default',
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      onSnapshot,
+      collection,
+      query,
+      orderBy,
+      limit,
+      getDocs,
+      serverTimestamp,
+      increment,
+      getDb: () => window.KPCloud.db,
+      getUser: () => window.KPCloud.user,
+      getAppId: () => window.KPCloud.appId
+    };
+
+    try {
+      const cfg = typeof __firebase_config !== 'undefined' && __firebase_config
+        ? (typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config)
+        : {
+            apiKey: "AIzaSyBRuCaaqFb5hi9oqMPoTEEgT0GZ9yCuiXI",
+            authDomain: "kallanum-policeum-007.firebaseapp.com",
+            projectId: "kallanum-policeum-007",
+            storageBucket: "kallanum-policeum-007.firebasestorage.app",
+            messagingSenderId: "537065830191",
+            appId: "1:537065830191:web:3afd0715654bc402b6d3da",
+            measurementId: "G-GX9PHH1J22"
+          };
+
+      if (cfg && cfg.apiKey) {
+        const app = initializeApp(cfg);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        window.KPCloud.db = db;
+        window.KPCloud.appId = cfg.projectId || window.KPCloud.appId;
+
+        const initAuth = async () => {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        };
+
+        onAuthStateChanged(auth, (u) => {
+          window.KPCloud.user = u;
+          window.KPCloud.ready = Boolean(u);
+          if (u && typeof window.loadHumanLeaderboard === 'function') {
+            window.loadHumanLeaderboard();
+          }
+        });
+
+        initAuth().catch((e) => console.warn('Firebase auth init:', e));
+      }
+    } catch (err) {
+      console.warn('Cloud sync offline mode active:', err);
+    }
+  </script>
+
+  <style>
+    :root {
+      --manila: #E8D9B0;
+      --manila-dark: #D6C394;
+      --manila-light: #F4EAD0;
+      --ink: #1B1B1B;
+      --stamp-red: #B3261E;
+      --khaki: #6B5B3E;
+      --khaki-dark: #4A3E2A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #261F15;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(107, 91, 62, 0.35), transparent 55%),
+        radial-gradient(circle at 80% 85%, rgba(0, 0, 0, 0.65), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 2px, transparent 2px, transparent 6px);
+      color: var(--ink);
+      font-family: 'Courier Prime', 'Noto Sans Malayalam', monospace;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .font-stencil {
+      font-family: 'Black Ops One', 'Noto Sans Malayalam', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .font-typewriter {
+      font-family: 'Courier Prime', 'Noto Sans Malayalam', monospace;
+    }
+
+    .font-malayalam {
+      font-family: 'Noto Sans Malayalam', sans-serif;
+    }
+
+    /* Manila Case Folder Container */
+    .case-folder {
+      background-color: var(--manila);
+      background-image:
+        radial-gradient(rgba(107, 91, 62, 0.14) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(107, 91, 62, 0.12) 100%);
+      background-size: 18px 18px, 100% 100%;
+      border: 2px solid var(--khaki);
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.72),
+        inset 0 0 40px rgba(107, 91, 62, 0.25);
+      position: relative;
+    }
+
+    /* Folder Top Tab */
+    .folder-tab {
+      background: linear-gradient(180deg, #EFE3C2 0%, var(--manila) 100%);
+      border: 2px solid var(--khaki);
+      border-bottom: none;
+      border-radius: 12px 18px 0 0;
+      box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Metallic Paperclip */
+    .paperclip {
+      position: absolute;
+      top: -12px;
+      right: 22px;
+      width: 24px;
+      height: 58px;
+      border: 3px solid #8E9299;
+      border-radius: 14px;
+      transform: rotate(7deg);
+      box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+      z-index: 20;
+    }
+    .paperclip::after {
+      content: '';
+      position: absolute;
+      top: 7px;
+      left: 4px;
+      right: 4px;
+      bottom: 8px;
+      border: 2.5px solid #B5B9C0;
+      border-radius: 10px;
+    }
+
+    /* Ink Smudge Decoration */
+    .ink-smudge {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(27, 27, 27, 0.14) 0%, rgba(27, 27, 27, 0.04) 55%, transparent 72%);
+      pointer-events: none;
+    }
+
+    /* Rubber Stamp Styling & Slam Animation */
+    .rubber-stamp {
+      border: 3px solid var(--stamp-red);
+      color: var(--stamp-red);
+      font-family: 'Black Ops One', 'Noto Sans Malayalam', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 4px 12px;
+      border-radius: 6px;
+      display: inline-block;
+      transform: rotate(-5deg);
+      box-shadow: inset 0 0 0 1px rgba(179, 38, 30, 0.35);
+      text-shadow: 0 0 1px rgba(179, 38, 30, 0.4);
+      user-select: none;
+    }
+
+    @keyframes stampSlam {
+      0% {
+        opacity: 0;
+        transform: scale(2.6) rotate(-18deg);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(0.92) rotate(-4deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(-5deg);
+      }
+    }
+
+    .animate-stamp {
+      animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* File Tab Menu Buttons */
+    .file-tab-btn {
+      background: linear-gradient(180deg, #F6EDD3 0%, #E1CFA0 100%);
+      border: 2px solid var(--khaki);
+      border-left-width: 8px;
+      color: var(--ink);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      box-shadow: 0 3px 0 var(--khaki-dark), 0 6px 12px rgba(0, 0, 0, 0.18);
+    }
+    .file-tab-btn:hover {
+      transform: translateX(4px);
+      background: linear-gradient(180deg, #FFF9E6 0%, #EAD9AD 100%);
+    }
+    .file-tab-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--khaki-dark);
+    }
+
+    /* Folded Chit Paper Styling */
+    .chit-paper {
+      background: repeating-linear-gradient(
+        0deg,
+        #FAF4E4,
+        #FAF4E4 23px,
+        #C7D5E0 24px
+      );
+      border: 1.5px solid #B5A47E;
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.25),
+        inset 0 0 18px rgba(107, 91, 62, 0.15);
+      position: relative;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+    }
+
+    .chit-crease-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(107, 91, 62, 0.38), transparent);
+      pointer-events: none;
+    }
+
+    .chit-crease-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: linear-gradient(180deg, transparent, rgba(107, 91, 62, 0.35), transparent);
+      pointer-events: none;
+    }
+
+    /* Felt Investigation Table for Shuffling Chits */
+    .felt-table {
+      background: radial-gradient(circle at 50% 45%, #2A4032 0%, #18261D 100%);
+      border: 4px solid #4A3E2A;
+      box-shadow: inset 0 6px 22px rgba(0, 0, 0, 0.75), 0 6px 14px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes chitSwirl {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      25% { transform: translate(38px, -24px) rotate(145deg) scale(1.06); }
+      50% { transform: translate(-42px, 22px) rotate(290deg) scale(0.96); }
+      75% { transform: translate(26px, 28px) rotate(420deg) scale(1.04); }
+      100% { transform: translate(0, 0) rotate(540deg) scale(1); }
+    }
+
+    .animate-chit-swirl {
+      animation: chitSwirl 0.85s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+
+    /* Custom Scrollbar inside Dossier */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(107, 91, 62, 0.15);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--khaki);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4">
+
+  <!-- Main Responsive Dossier Shell -->
+  <div class="w-full max-w-md mx-auto my-auto flex flex-col">
+    <!-- Top Folder Tab & Quick Controls -->
+    <div class="flex items-end justify-between px-2">
+      <div class="folder-tab px-4 py-1.5 flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#B3261E] inline-block animate-pulse"></span>
+        <span class="text-xs font-bold tracking-widest text-[#1B1B1B]" id="case-tag-text">CASE FILE KP-001</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 pb-1">
+        <button
+          id="btn-lang-toggle"
+          onclick="toggleLanguage()"
+          class="px-2.5 py-1 rounded-md text-xs font-bold bg-[#E8D9B0] text-[#1B1B1B] border border-[#6B5B3E] shadow hover:bg-[#F4EAD0] active:scale-95 transition"
+          title="Switch English / Malayalam"
+        >
+          മലയാളം
+        </button>
+        <button
+          id="btn-music-toggle"
+          onclick="toggleMusicQuick()"
+          class="px-2 py-1 rounded-md text-xs font-bold bg-[#E8D9B0] text-[#1B1B1B] border border-[#6B5B3E] shadow hover:bg-[#F4EAD0] active:scale-95 transition"
+          title="Toggle Thriller Investigation Score"
+        >
+          🎵 ON
+        </button>
+        <button
+          id="btn-sound-toggle"
+          onclick="toggleSoundQuick()"
+          class="px-2 py-1 rounded-md text-xs font-bold bg-[#E8D9B0] text-[#1B1B1B] border border-[#6B5B3E] shadow hover:bg-[#F4EAD0] active:scale-95 transition"
+          title="Toggle Sound Effects"
+        >
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Manila Folder Body -->
+    <main class="case-folder rounded-b-2xl rounded-tr-2xl p-4 sm:p-6 min-h-[82dvh] flex flex-col justify-between overflow-hidden">
+      <!-- Decorative Paperclip & Ink Smudges -->
+      <div class="paperclip"></div>
+      <div class="ink-smudge w-28 h-28 -bottom-8 -left-8"></div>
+      <div class="ink-smudge w-16 h-16 top-14 right-6"></div>
+
+      <!-- Dynamic Screen Content Container -->
+      <div id="app-content" class="relative z-10 flex-1 flex flex-col justify-between"></div>
+
+      <!-- Persistent Radio Chat Table (Visible once entered an Online Room until exit) -->
+      <div id="persistent-radio-chat" class="relative z-10"></div>
+
+      <!-- Footer Case Stamp Strip -->
+      <footer class="relative z-10 mt-3 pt-2 border-t border-[#6B5B3E]/40 flex items-center justify-between text-[10px] text-[#4A3E2A] uppercase tracking-wider">
+        <span>KERALA SPECIAL BRANCH • ARCHIVE</span>
+        <span id="footer-mode-label">LOCAL DOSSIER</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div
+    id="toast-banner"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#1B1B1B] text-[#E8D9B0] border-2 border-[#B3261E] px-4 py-2 rounded-lg shadow-2xl text-xs font-bold tracking-wide opacity-0 pointer-events-none transition-opacity duration-200"
+  ></div>
+
+  <script>
+    /*************************************************************************
+     * 1. SOUND ENGINE (Web Audio API — Thriller Score, FX & Walkie-Talkie)
+     *************************************************************************/
+    const SoundFX = (() => {
+      let ctx = null;
+      let musicInterval = null;
+      let rainNode = null;
+      let droneOsc = null;
+      let droneGain = null;
+      let stepIdx = 0;
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      // Unlock audio on first user gesture anywhere
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+        window.addEventListener(
+          evt,
+          () => {
+            ensureContext();
+            syncThrillerMusic();
+          },
+          { passive: true }
+        );
+      });
+
+      function playTone(freq, type = 'sine', duration = 0.2, gainVal = 0.15, delay = 0) {
+        if (!state.settings.sound) return;
+        const c = ensureContext();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playNoise(duration = 0.25, filterFreq = 900, gainVal = 0.12, filterType = 'bandpass') {
+        if (!state.settings.sound) return;
+        const c = ensureContext();
+        if (!c) return;
+        const bufferSize = Math.floor(c.sampleRate * duration);
+        const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        const src = c.createBufferSource();
+        src.buffer = buffer;
+
+        const filter = c.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.value = filterFreq;
+
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(gainVal, c.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        src.start();
+        src.stop(c.currentTime + duration + 0.02);
+      }
+
+      // Thriller & Investigative Soundscape (Active until the game starts)
+      function startThrillerMusic() {
+        if (!state.settings.music || musicInterval) return;
+        const c = ensureContext();
+        if (!c || c.state !== 'running') return;
+
+        // Soft nocturnal monsoon rain texture
+        try {
+          const rainLen = c.sampleRate * 2;
+          const rainBuf = c.createBuffer(1, rainLen, c.sampleRate);
+          const ch = rainBuf.getChannelData(0);
+          for (let i = 0; i < rainLen; i++) ch[i] = (Math.random() * 2 - 1) * 0.28;
+          rainNode = c.createBufferSource();
+          rainNode.buffer = rainBuf;
+          rainNode.loop = true;
+
+          const hp = c.createBiquadFilter();
+          hp.type = 'bandpass';
+          hp.frequency.value = 1350;
+          hp.Q.value = 0.7;
+
+          const rGain = c.createGain();
+          rGain.gain.value = 0.018;
+          rainNode.connect(hp);
+          hp.connect(rGain);
+          rGain.connect(c.destination);
+          rainNode.start();
+        } catch (e) {}
+
+        // Low Tanpura / Noir Detective Drone (D2)
+        try {
+          droneOsc = c.createOscillator();
+          droneOsc.type = 'sawtooth';
+          droneOsc.frequency.value = 73.42; // D2
+          const lpf = c.createBiquadFilter();
+          lpf.type = 'lowpass';
+          lpf.frequency.value = 185;
+          droneGain = c.createGain();
+          droneGain.gain.value = 0.038;
+          droneOsc.connect(lpf);
+          lpf.connect(droneGain);
+          droneGain.connect(c.destination);
+          droneOsc.start();
+        } catch (e) {}
+
+        // Bollywood Police Investigation & CID-Style Crime Thriller Score
+        // Driving minor bassline + Tabla/Dholak pulse + Dramatic Brass/String stabs + Sitar/Harmonium suspense
+        const bassPattern = [73.42, 73.42, 110.0, 73.42, 87.31, 82.41, 77.78, 65.41];
+        const bollywoodLead = [293.66, 311.13, 293.66, 0, 349.23, 329.63, 311.13, 293.66];
+        const brassStab = [1, 0, 0, 0, 1, 0, 1, 0];
+        const tablaPattern = [1, 0.5, 0.8, 0.4, 1, 0.5, 0.9, 0.7];
+
+        musicInterval = setInterval(() => {
+          if (!state.settings.music || !ctx || ctx.state !== 'running') return;
+          const now = ctx.currentTime;
+          const idx = stepIdx % bassPattern.length;
+
+          // 1. Bollywood Thriller Bass Ostinato
+          const bFreq = bassPattern[idx];
+          if (bFreq) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sawtooth';
+            const bFilter = ctx.createBiquadFilter();
+            bFilter.type = 'lowpass';
+            bFilter.frequency.setValueAtTime(360, now);
+            bFilter.frequency.exponentialRampToValueAtTime(120, now + 0.35);
+            osc.frequency.setValueAtTime(bFreq, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.exponentialRampToValueAtTime(0.075, now + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+            osc.connect(bFilter);
+            bFilter.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.4);
+          }
+
+          // 2. Dramatic Bollywood Police Brass / String Stab (D minor + Eb tension)
+          if (brassStab[idx]) {
+            const stabFreqs = idx === 6 ? [155.56, 233.08, 311.13] : [146.83, 220.0, 293.66];
+            stabFreqs.forEach((f) => {
+              const sOsc = ctx.createOscillator();
+              const sFilter = ctx.createBiquadFilter();
+              const sGain = ctx.createGain();
+              sOsc.type = 'sawtooth';
+              sOsc.frequency.setValueAtTime(f, now);
+              sFilter.type = 'bandpass';
+              sFilter.frequency.setValueAtTime(950, now);
+              sFilter.Q.value = 1.6;
+              sGain.gain.setValueAtTime(0.001, now);
+              sGain.gain.exponentialRampToValueAtTime(0.024, now + 0.02);
+              sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+              sOsc.connect(sFilter);
+              sFilter.connect(sGain);
+              sGain.connect(ctx.destination);
+              sOsc.start(now);
+              sOsc.stop(now + 0.36);
+            });
+          }
+
+          // 3. Eerie Sitar / Harmonium Suspense Motif
+          const mFreq = bollywoodLead[idx];
+          if (mFreq) {
+            const mOsc = ctx.createOscillator();
+            const mGain = ctx.createGain();
+            mOsc.type = 'triangle';
+            mOsc.frequency.setValueAtTime(mFreq, now);
+            // Subtle Indian gamak / pitch slide
+            mOsc.frequency.exponentialRampToValueAtTime(mFreq * 1.015, now + 0.14);
+            mOsc.frequency.exponentialRampToValueAtTime(mFreq, now + 0.32);
+            mGain.gain.setValueAtTime(0.001, now);
+            mGain.gain.exponentialRampToValueAtTime(0.036, now + 0.025);
+            mGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+            mOsc.connect(mGain);
+            mGain.connect(ctx.destination);
+            mOsc.start(now);
+            mOsc.stop(now + 0.44);
+          }
+
+          // 4. Tabla / Dholak Crime-Thriller Percussion Groove
+          const tHit = tablaPattern[idx];
+          if (tHit) {
+            const tOsc = ctx.createOscillator();
+            const tGain = ctx.createGain();
+            tOsc.type = 'sine';
+            const basePitch = idx % 2 === 0 ? 115 : 195; // Bayan (bass) vs Dayan (treble)
+            tOsc.frequency.setValueAtTime(basePitch * 1.45, now);
+            tOsc.frequency.exponentialRampToValueAtTime(basePitch * 0.65, now + 0.13);
+            tGain.gain.setValueAtTime(0.001, now);
+            tGain.gain.exponentialRampToValueAtTime(0.065 * tHit, now + 0.008);
+            tGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+            tOsc.connect(tGain);
+            tGain.connect(ctx.destination);
+            tOsc.start(now);
+            tOsc.stop(now + 0.18);
+          }
+
+          stepIdx++;
+        }, 380);
+      }
+
+      function stopThrillerMusic() {
+        if (musicInterval) {
+          clearInterval(musicInterval);
+          musicInterval = null;
+        }
+        if (rainNode) {
+          try { rainNode.stop(); } catch (e) {}
+          rainNode = null;
+        }
+        if (droneOsc) {
+          try { droneOsc.stop(); } catch (e) {}
+          droneOsc = null;
+        }
+      }
+
+      function syncThrillerMusic() {
+        // Plays across all pre-game screens and stops once the round starts
+        const preGameScreens = ['home', 'localSetup', 'onlineLobby', 'howToPlay', 'story', 'settings'];
+        if (state.settings.music && preGameScreens.includes(state.screen)) {
+          startThrillerMusic();
+        } else {
+          stopThrillerMusic();
+        }
+      }
+
+      return {
+        syncThrillerMusic,
+        stopThrillerMusic,
+        playTap() {
+          playTone(520, 'triangle', 0.06, 0.08);
+        },
+        playShuffle() {
+          for (let i = 0; i < 4; i++) {
+            setTimeout(() => playNoise(0.11, 1200 + i * 250, 0.14), i * 110);
+          }
+        },
+        playUnfold(roleId) {
+          playNoise(0.16, 1600, 0.11);
+          if (roleId === 'kallan') {
+            playTone(146.83, 'sawtooth', 0.35, 0.09, 0.04);
+            playTone(138.59, 'sawtooth', 0.45, 0.09, 0.18);
+          } else if (roleId === 'police') {
+            playTone(440, 'triangle', 0.16, 0.11, 0.04);
+            playTone(587.33, 'triangle', 0.26, 0.12, 0.14);
+          } else {
+            playTone(329.63, 'sine', 0.22, 0.09, 0.04);
+          }
+        },
+        playWhistle() {
+          playTone(2650, 'sine', 0.22, 0.14, 0);
+          playTone(2820, 'sine', 0.34, 0.14, 0.18);
+          playTone(73.42, 'triangle', 0.45, 0.15, 0.05);
+        },
+        playStamp(caught = true) {
+          playNoise(0.12, 320, 0.22, 'lowpass');
+          playTone(95, 'sine', 0.25, 0.24, 0);
+          if (caught) {
+            playTone(392, 'triangle', 0.2, 0.12, 0.12);
+            playTone(523.25, 'triangle', 0.35, 0.14, 0.24);
+          } else {
+            playTone(220, 'sawtooth', 0.25, 0.1, 0.12);
+            playTone(155.56, 'sawtooth', 0.4, 0.11, 0.26);
+          }
+        },
+        playTick(urgent = false) {
+          playTone(urgent ? 980 : 720, 'sine', 0.04, urgent ? 0.1 : 0.05);
+        },
+        playWalkieTalkie(isOutgoing = true) {
+          playNoise(0.08, 2200, 0.12, 'bandpass');
+          playTone(isOutgoing ? 1320 : 1040, 'square', 0.05, 0.07, 0.02);
+          playTone(isOutgoing ? 1760 : 880, 'square', 0.06, 0.07, 0.07);
+        }
+      };
+    })();
+
+    function triggerVibration(pattern) {
+      if (state.settings.vibration && navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+
+    /*************************************************************************
+     * 2. ROLES, TRANSLATIONS & APPLICATION STATE
+     *************************************************************************/
+    const ROLES_CATALOG = [
+      { id: 'raja', nameEn: 'Raja', nameMl: 'രാജാവ്', defaultPoints: 1000, badge: '👑', descEn: 'Royal Sovereign of Madathil Kovilakam', descMl: 'മഠത്തിൽ കോവിലകത്തെ രാജാവ്' },
+      { id: 'rani', nameEn: 'Rani', nameMl: 'റാണി', defaultPoints: 800, badge: '👸', descEn: 'Queen of the Royal Household', descMl: 'രാജകൊട്ടാരത്തിലെ റാണി' },
+      { id: 'mantri', nameEn: 'Mantri', nameMl: 'മന്ത്രി', defaultPoints: 600, badge: '📜', descEn: 'Chief Royal Minister & Advisor', descMl: 'രാജാവിന്റെ മുഖ്യ ഉപദേഷ്ടാവ്' },
+      { id: 'police', nameEn: 'Police', nameMl: 'പോലീസ്', defaultPoints: 500, badge: '🚓', descEn: 'Investigating Officer — Find the Kallan!', descMl: 'അന്വേഷണ ഉദ്യോഗസ്ഥൻ — കള്ളനെ പിടിക്കുക!' },
+      { id: 'kallan', nameEn: 'Kallan', nameMl: 'കള്ളൻ', defaultPoints: 0, badge: '🥷', descEn: 'The Culprit — Blend in & Escape!', descMl: 'കള്ളൻ — സംശയം തോന്നാതെ രക്ഷപ്പെടുക!' },
+      { id: 'bhadan', nameEn: 'Bhadan', nameMl: 'ഭടൻ', defaultPoints: 400, badge: '🛡️', descEn: 'Palace Guard on Night Duty', descMl: 'കൊട്ടാരം കാവൽ ഭടൻ' },
+      { id: 'sevakan', nameEn: 'Sevakan', nameMl: 'സേവകൻ', defaultPoints: 300, badge: '🏮', descEn: 'Loyal Royal Attendant', descMl: 'രാജകൊട്ടാരത്തിലെ സേവകൻ' },
+      { id: 'praja', nameEn: 'Praja', nameMl: 'പ്രജ', defaultPoints: 200, badge: '🌾', descEn: 'Village Citizen & Eyewitness', descMl: 'ഗ്രാമത്തിലെ സാധാരണ പ്രജ' }
+    ];
+
+    const I18N = {
+      en: {
+        titleEn: 'KALLANUM POLICUM',
+        titleMl: 'കള്ളനും പോലീസും',
+        tagline: 'A Kerala Pass-and-Play Mystery Game',
+        localPlay: 'Local Play',
+        onlinePlay: 'Online Play',
+        howToPlay: 'How to Play',
+        theStory: 'The Story',
+        settings: 'Settings',
+        backHome: '← Case File Menu',
+        playersCount: 'Suspects (4–8 Players)',
+        roundsCount: 'Total Rounds',
+        startCase: 'DEAL CHITS & START',
+        passDeviceTo: 'PASS THE DOSSIER TO',
+        holdToUnfold: 'PRESS & HOLD CHIT TO UNFOLD',
+        releaseToHide: 'Release finger to fold back, then pass on.',
+        doneNext: 'Done • Hide & Pass Next',
+        whoIsPolice: 'WHO IS THE POLICE?',
+        policeRevealed: 'OFFICER ON DUTY REVEALED',
+        interrogationTimer: 'Interrogation Clock',
+        proceedAccuse: 'MAKE ARREST / ACCUSE',
+        selectSuspect: 'TAP THE SUSPECT YOU ACCUSE AS KALLAN',
+        verdictCaught: 'CAUGHT!',
+        verdictEscaped: 'ESCAPED!',
+        ledgerTitle: 'ROUND SCORE LEDGER',
+        nextRound: 'DEAL NEXT ROUND →',
+        finalResults: 'FINAL VERDICT & STANDINGS',
+        caseClosed: 'CASE CLOSED',
+        playAgain: 'PLAY NEW CASE',
+        createRoom: 'Create Room',
+        joinRoom: 'Join Room',
+        roomCode: 'Room Code',
+        yourName: 'Your Agent Name',
+        startOnlineMatch: 'START ONLINE ROUND',
+        leaderboardTitle: 'SPECIAL BRANCH HALL OF FAME (HUMANS ONLY)'
+      },
+      ml: {
+        titleEn: 'KALLANUM POLICUM',
+        titleMl: 'കള്ളനും പോലീസും',
+        tagline: 'കേരളത്തിന്റെ സ്വന്തം രഹസ്യാന്വേഷണ കളി',
+        localPlay: 'ലോക്കൽ കളി (Pass & Play)',
+        onlinePlay: 'ഓൺലൈൻ റൂം (Online Play)',
+        howToPlay: 'കളിക്കുന്ന വിധം',
+        theStory: 'കേസ് ചരിത്രം (കഥ)',
+        settings: 'ക്രമീകരണങ്ങൾ',
+        backHome: '← പ്രധാന ഫയലിലേക്ക്',
+        playersCount: 'കളിക്കാരുടെ എണ്ണം (4–8)',
+        roundsCount: 'ആകെ റൗണ്ടുകൾ',
+        startCase: 'ചീട്ടുകൾ കശക്കി തുടങ്ങുക',
+        passDeviceTo: 'ഫോൺ കൈമാറുക:',
+        holdToUnfold: 'ചീട്ട് തുറക്കാൻ അമർത്തിപ്പിടിക്കുക',
+        releaseToHide: 'വിരൽ എടുത്താൽ ചീട്ട് മടങ്ങും.',
+        doneNext: 'കണ്ടു കഴിഞ്ഞു • അടുത്തയാൾക്ക് നൽകുക',
+        whoIsPolice: 'ആരാണ് പോലീസ്?',
+        policeRevealed: 'അന്വേഷണ ഉദ്യോഗസ്ഥൻ',
+        interrogationTimer: 'ചോദ്യം ചെയ്യൽ സമയം',
+        proceedAccuse: 'കള്ളനെ പിടികൂടുക',
+        selectSuspect: 'കള്ളൻ ആരാണെന്ന് തിരഞ്ഞെടുക്കുക',
+        verdictCaught: 'പിടികൂടി!',
+        verdictEscaped: 'രക്ഷപ്പെട്ടു!',
+        ledgerTitle: 'പോലീസ് സ്കോർ രജിസ്റ്റർ',
+        nextRound: 'അടുത്ത റൗണ്ട് →',
+        finalResults: 'അന്തിമ വിധി & സ്കോർ',
+        caseClosed: 'കേസ് അവസാനിച്ചു',
+        playAgain: 'വീണ്ടും കളിക്കുക',
+        createRoom: 'പുതിയ റൂം തുടങ്ങുക',
+        joinRoom: 'റൂമിൽ ചേരുക',
+        roomCode: 'റൂം കോഡ്',
+        yourName: 'നിങ്ങളുടെ പേര്',
+        startOnlineMatch: 'ഓൺലൈൻ കളി തുടങ്ങുക',
+        leaderboardTitle: 'മികച്ച അന്വേഷകർ (മനുഷ്യർ മാത്രം)'
+      }
+    };
+
+    const STORY_PAGES = [
+      {
+        page: 'EXHIBIT A — NIGHT OF THE MONSOON',
+        titleEn: 'The Vanishing of the Golden Nettipattam',
+        titleMl: 'സ്വർണ്ണ നെറ്റിപ്പട്ടത്തിന്റെ തിരോധാനം',
+        bodyEn: 'At midnight in the ancestral Madathil Kovilakam of central Kerala, heavy monsoon rain drowned out footsteps along the teakwood verandah. By dawn, the royal heirloom—a sacred golden Nettipattam—had vanished from the inner treasury.',
+        bodyMl: 'മധ്യകേരളത്തിലെ പുരാതനമായ മഠത്തിൽ കോവിലകത്ത് കനത്ത മഴയുള്ള ഒരു അർദ്ധരാത്രിയിൽ രാജകുടുംബത്തിന്റെ പാരമ്പര്യ സ്വത്തായ സ്വർണ്ണ നെറ്റിപ്പട്ടം മോഷ്ടിക്കപ്പെട്ടു.'
+      },
+      {
+        page: 'EXHIBIT B — LOCKED GATES',
+        titleEn: 'An Inside Job Behind Closed Doors',
+        titleMl: 'അകത്തളങ്ങളിലെ രഹസ്യങ്ങൾ',
+        bodyEn: 'The palace courtyard gates were bolted from the inside. No outsider entered or left. Among the Raja, Rani, Mantri, guards, and household attendants, one person is the Kallan—hiding behind an innocent smile.',
+        bodyMl: 'കൊട്ടാരത്തിന്റെ വാതിലുകൾ അകത്തുനിന്ന് പൂട്ടിയിരുന്നു. പുറത്തുനിന്ന് ആരും വന്നിട്ടില്ല. രാജാവും റാണിയും മന്ത്രിയും ഭടന്മാരും അടങ്ങുന്ന സംഘത്തിൽ ഒരാളാണ് കള്ളൻ.'
+      },
+      {
+        page: 'EXHIBIT C — YOUR ORDERS',
+        titleEn: 'Unmask the Thief Before Dawn',
+        titleMl: 'നേരം പുലരും മുൻപ് കള്ളനെ പിടിക്കുക',
+        bodyEn: 'Each suspect receives a folded paper chit with a secret identity. Only the Police steps forward openly. Watch their eyes, question their alibis, and expose the Kallan—or watch the thief walk away with the Police’s bounty!',
+        bodyMl: 'ഓരോരുത്തർക്കും രഹസ്യ ചീട്ടുകൾ ലഭിക്കും. പോലീസ് മാത്രം പരസ്യമായി മുന്നോട്ട് വരും. സംസാരവും ഭാവവും നിരീക്ഷിച്ച് കള്ളനെ പിടികൂടുക!'
+      }
+    ];
+
+    const HOW_TO_PLAY_PANELS = [
+      {
+        step: 'STEP 01 / 05',
+        titleEn: 'Folded Chits & Secret Roles',
+        titleMl: 'രഹസ്യ ചീട്ടുകളും വേഷങ്ങളും',
+        bodyEn: '4 to 8 players join a case. Each round, secret roles are shuffled into folded paper chits: Raja (1000), Rani (800), Mantri (600), Police (500), Kallan (0), plus Bhadan (400), Sevakan (300), and Praja (200) for larger groups.',
+        bodyMl: '4 മുതൽ 8 വരെ കളിക്കാർക്ക് പങ്കെടുക്കാം. രാജാവ് (1000), റാണി (800), മന്ത്രി (600), പോലീസ് (500), കള്ളൻ (0) എന്നിങ്ങനെ ചീട്ടുകൾ വീതിക്കുന്നു.'
+      },
+      {
+        step: 'STEP 02 / 05',
+        titleEn: 'Pass & Peek Privately',
+        titleMl: 'രഹസ്യമായി ചീട്ട് നോക്കുക',
+        bodyEn: 'In Local Play, pass the phone around. Pick a folded chit from the table, then press and hold to unfold it. Release your finger to fold it shut before passing to the next suspect.',
+        bodyMl: 'ഫോൺ കൈമാറുമ്പോൾ നിങ്ങളുടെ ചീട്ട് അമർത്തിപ്പിടിച്ച് നോക്കുക. മറ്റാരും കാണാതെ മടക്കി അടുത്തയാൾക്ക് നൽകുക.'
+      },
+      {
+        step: 'STEP 03 / 05',
+        titleEn: 'Who is the Police?',
+        titleMl: 'ആരാണ് പോലീസ്?',
+        bodyEn: 'Once everyone knows their role, the Police is announced publicly! Everyone else keeps their identity secret—especially the Kallan.',
+        bodyMl: 'എല്ലാവരും ചീട്ട് കണ്ടുകഴിഞ്ഞാൽ പോലീസ് ആരാണെന്ന് പരസ്യമായി പ്രഖ്യാപിക്കും. മറ്റുള്ളവർ തങ്ങളുടെ വേഷം രഹസ്യമായി വെക്കണം.'
+      },
+      {
+        step: 'STEP 04 / 05',
+        titleEn: 'Interrogate & Accuse',
+        titleMl: 'ചോദ്യം ചെയ്യലും അറസ്റ്റും',
+        bodyEn: 'Talk, bluff, and question everyone before the interrogation timer runs out. The Police then taps one suspect to arrest as the Kallan.',
+        bodyMl: 'സമയം തീരുന്നതിന് മുൻപ് എല്ലാവരെയും ചോദ്യം ചെയ്യുക. സംശയമുള്ള ഒരാളെ പോലീസ് കള്ളനായി തിരഞ്ഞെടുക്കുന്നു.'
+      },
+      {
+        step: 'STEP 05 / 05',
+        titleEn: 'Verdict & Scoring',
+        titleMl: 'വിധിയും പോയിന്റുകളും',
+        bodyEn: 'If the Police catches the Kallan, Police keeps 500 pts and Kallan gets 0. If the Police accuses the wrong person, the Kallan escapes and steals the Police’s 500 pts!',
+        bodyMl: 'കള്ളനെ പിടിച്ചാൽ പോലീസിന് 500 പോയിന്റ് ലഭിക്കും. തെറ്റായ ആളെ പിടിച്ചാൽ കള്ളൻ രക്ഷപ്പെടുകയും പോലീസിന്റെ 500 പോയിന്റ് സ്വന്തമാക്കുകയും ചെയ്യും!'
+      }
+    ];
+
+    const state = {
+      screen: 'home',
+      mode: 'local',
+      lang: 'en',
+      settings: {
+        sound: true,
+        music: true,
+        vibration: true,
+        defaultRounds: 5,
+        timerSeconds: 60,
+        rolePoints: {
+          raja: 1000,
+          rani: 800,
+          mantri: 600,
+          police: 500,
+          kallan: 0,
+          bhadan: 400,
+          sevakan: 300,
+          praja: 200
+        }
+      },
+      setup: {
+        playerNames: ['Arjun', 'Meera', 'Rohan', 'Anjali', 'Dev', 'Kavya', 'Nikhil', 'Sreelakshmi'],
+        playerCount: 4,
+        totalRounds: 5
+      },
+      game: {
+        currentRound: 1,
+        totalRounds: 5,
+        players: [],
+        tableChits: [],
+        revealIndex: 0,
+        pickedChitForCurrent: false,
+        isPeeking: false,
+        timerRemaining: 60,
+        timerInterval: null,
+        accusedId: null,
+        caught: false,
+        roundHistory: []
+      },
+      guidePanel: 0,
+      storyPage: 0,
+      online: {
+        roomCode: '',
+        prefillCode: '',
+        myName: 'Agent Dev',
+        myPlayerId: '',
+        isHost: false,
+        connectedPlayers: [],
+        chatMessages: [],
+        activeOnlineGame: false,
+        leaderboard: [],
+        leaderboardLoading: false,
+        statsRecordedForRound: 0
+      }
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getNowTimestamp() {
+      const d = new Date();
+      return d.toTimeString().slice(0, 5);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('opacity-0'), 2400);
+    }
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem('kp_case_file_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.lang) state.lang = parsed.lang;
+          if (parsed.settings) {
+            state.settings = {
+              ...state.settings,
+              ...parsed.settings,
+              rolePoints: { ...state.settings.rolePoints, ...(parsed.settings.rolePoints || {}) }
+            };
+          }
+          if (parsed.playerNames && Array.isArray(parsed.playerNames) && parsed.playerNames.length >= 4) {
+            state.setup.playerNames = parsed.playerNames;
+          }
+          if (parsed.playerCount) state.setup.playerCount = parsed.playerCount;
+          if (parsed.myName) state.online.myName = parsed.myName;
+        }
+      } catch (e) {}
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem(
+          'kp_case_file_v1',
+          JSON.stringify({
+            lang: state.lang,
+            settings: state.settings,
+            playerNames: state.setup.playerNames,
+            playerCount: state.setup.playerCount,
+            myName: state.online.myName
+          })
+        );
+      } catch (e) {}
+    }
+
+    /*************************************************************************
+     * 3. HEADER QUICK TOGGLES & NAVIGATION
+     *************************************************************************/
+    function updateHeaderBadges() {
+      const langBtn = document.getElementById('btn-lang-toggle');
+      const musicBtn = document.getElementById('btn-music-toggle');
+      const soundBtn = document.getElementById('btn-sound-toggle');
+      const footerLabel = document.getElementById('footer-mode-label');
+
+      if (langBtn) langBtn.textContent = state.lang === 'en' ? 'മലയാളം' : 'ENGLISH';
+      if (musicBtn) musicBtn.textContent = state.settings.music ? '🎵 ON' : '🎵 OFF';
+      if (soundBtn) soundBtn.textContent = state.settings.sound ? '🔊' : '🔇';
+      if (footerLabel) {
+        footerLabel.textContent =
+          state.mode === 'online' && state.online.roomCode
+            ? `ONLINE ROOM: ${state.online.roomCode}`
+            : 'LOCAL DOSSIER';
+      }
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'ml' : 'en';
+      savePersistedState();
+      SoundFX.playTap();
+      render();
+    }
+
+    function toggleMusicQuick() {
+      state.settings.music = !state.settings.music;
+      savePersistedState();
+      SoundFX.syncThrillerMusic();
+      updateHeaderBadges();
+      showToast(state.settings.music ? '🎵 Thriller Score Enabled' : '🎵 Thriller Score Muted');
+    }
+
+    function toggleSoundQuick() {
+      state.settings.sound = !state.settings.sound;
+      savePersistedState();
+      updateHeaderBadges();
+      if (state.settings.sound) SoundFX.playTap();
+      showToast(state.settings.sound ? '🔊 Sound Effects Enabled' : '🔇 Sound Effects Muted');
+    }
+
+    let botPoliceTimeout = null;
+
+    function clearRoundTimer() {
+      if (state.game.timerInterval) {
+        clearInterval(state.game.timerInterval);
+        state.game.timerInterval = null;
+      }
+      if (botPoliceTimeout) {
+        clearTimeout(botPoliceTimeout);
+        botPoliceTimeout = null;
+      }
+    }
+
+    function goHome() {
+      clearRoundTimer();
+      state.screen = 'home';
+      state.mode = 'local';
+      state.online.activeOnlineGame = false;
+      render();
+    }
+
+    /*************************************************************************
+     * 4. GAMEPLAY LOGIC (SHUFFLE, CHITS, INTERROGATION, ACCUSATION, VERDICT)
+     *************************************************************************/
+    function getRolesForPlayerCount(count) {
+      const base = ['raja', 'rani', 'mantri', 'police', 'kallan', 'bhadan', 'sevakan', 'praja'];
+      if (count === 4) {
+        return ['raja', 'mantri', 'police', 'kallan'];
+      }
+      return base.slice(0, count);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startLocalCase() {
+      const count = state.setup.playerCount;
+      const names = [];
+      for (let i = 0; i < count; i++) {
+        const input = document.getElementById(`player-name-${i}`);
+        const val = input ? input.value.trim() : state.setup.playerNames[i];
+        const cleanName = val || `Suspect ${i + 1}`;
+        state.setup.playerNames[i] = cleanName;
+        names.push(cleanName);
+      }
+      savePersistedState();
+
+      state.mode = 'local';
+      state.game.currentRound = 1;
+      state.game.totalRounds = state.setup.totalRounds;
+      state.game.roundHistory = [];
+      state.game.players = names.map((name, idx) => ({
+        id: `p_${idx}`,
+        name,
+        roleId: '',
+        score: 0,
+        lastDelta: 0,
+        isBot: false
+      }));
+
+      dealNewRound();
+    }
+
+    function dealNewRound() {
+      clearRoundTimer();
+      const count = state.game.players.length;
+      const rolePool = shuffleArray(getRolesForPlayerCount(count));
+
+      state.game.tableChits = rolePool.map((roleId, idx) => ({
+        chitIndex: idx,
+        roleId,
+        claimedBy: null
+      }));
+
+      state.game.players.forEach((p, idx) => {
+        p.roleId = rolePool[idx];
+        p.lastDelta = 0;
+      });
+
+      state.game.revealIndex = 0;
+      state.game.pickedChitForCurrent = false;
+      state.game.isPeeking = false;
+      state.game.accusedId = null;
+      state.game.caught = false;
+
+      if (state.mode === 'online') {
+        state.game.tableChits.forEach((c, idx) => {
+          if (state.game.players[idx]) {
+            c.claimedBy = state.game.players[idx].id;
+          }
+        });
+        state.game.pickedChitForCurrent = true;
+      }
+
+      state.screen = 'deal';
+      SoundFX.playShuffle();
+      triggerVibration([40, 30, 40]);
+      render();
+      broadcastRoomState();
+    }
+
+    function reshuffleTableChits() {
+      const unclaimedRoles = shuffleArray(
+        state.game.tableChits.filter((c) => !c.claimedBy).map((c) => c.roleId)
+      );
+      let ptr = 0;
+      state.game.tableChits.forEach((c) => {
+        if (!c.claimedBy) {
+          c.roleId = unclaimedRoles[ptr++];
+        }
+      });
+      SoundFX.playShuffle();
+      triggerVibration(35);
+      render();
+    }
+
+    function proceedFromDealToReveal() {
+      SoundFX.playTap();
+      if (state.mode === 'online') {
+        const myIdx = state.game.players.findIndex((p) => p.id === state.online.myPlayerId);
+        state.game.revealIndex = myIdx >= 0 ? myIdx : 0;
+        state.game.pickedChitForCurrent = true;
+        state.game.isPeeking = false;
+        state.screen = 'revealChit';
+        render();
+        return;
+      }
+      state.game.revealIndex = 0;
+      state.game.pickedChitForCurrent = false;
+      state.game.isPeeking = false;
+      state.screen = 'revealChit';
+      render();
+    }
+
+    function claimTableChit(chitIndex) {
+      const chit = state.game.tableChits[chitIndex];
+      const currentPlayer = state.game.players[state.game.revealIndex];
+      if (!chit || chit.claimedBy || !currentPlayer) return;
+
+      chit.claimedBy = currentPlayer.id;
+      currentPlayer.roleId = chit.roleId;
+      state.game.pickedChitForCurrent = true;
+      state.game.isPeeking = false;
+
+      SoundFX.playTap();
+      triggerVibration(25);
+      render();
+    }
+
+    function completeCurrentReveal() {
+      state.game.isPeeking = false;
+      SoundFX.playTap();
+
+      if (state.mode === 'online') {
+        enterPoliceCallPhase();
+        return;
+      }
+
+      if (state.game.revealIndex + 1 < state.game.players.length) {
+        state.game.revealIndex++;
+        state.game.pickedChitForCurrent = false;
+        state.screen = 'privacyCover';
+        render();
+      } else {
+        enterPoliceCallPhase();
+      }
+    }
+
+    function enterPoliceCallPhase() {
+      state.screen = 'policeCall';
+      state.game.timerRemaining = state.settings.timerSeconds;
+      SoundFX.playWhistle();
+      triggerVibration([80, 50, 120]);
+      render();
+      broadcastRoomState();
+
+      clearRoundTimer();
+      if (state.settings.timerSeconds > 0) {
+        state.game.timerInterval = setInterval(() => {
+          if (state.game.timerRemaining > 0) {
+            state.game.timerRemaining--;
+            SoundFX.playTick(state.game.timerRemaining <= 10);
+            const timerEl = document.getElementById('interrogation-timer-display');
+            if (timerEl) {
+              timerEl.textContent = `${state.game.timerRemaining}s`;
+              if (state.game.timerRemaining <= 10) {
+                timerEl.classList.add('text-[#B3261E]', 'animate-pulse');
+              }
+            }
+          } else {
+            clearRoundTimer();
+            showToast('⏰ Time up! Police must make an arrest!');
+          }
+        }, 1000);
+      }
+
+      // If an AI Bot is the Police in Online mode, auto-investigate & accuse a suspect
+      const policePlayer = state.game.players.find((p) => p.roleId === 'police');
+      if (state.mode === 'online' && policePlayer && policePlayer.isBot) {
+        const delayMs = state.settings.timerSeconds > 0 ? Math.min(4500, state.settings.timerSeconds * 1000) : 3200;
+        botPoliceTimeout = setTimeout(() => {
+          if (state.screen !== 'policeCall') return;
+          const suspects = state.game.players.filter((p) => p.id !== policePlayer.id);
+          if (suspects.length > 0) {
+            const chosen = suspects[Math.floor(Math.random() * suspects.length)];
+            showToast(`🚓 Officer ${policePlayer.name} is making an arrest!`);
+            makeAccusation(chosen.id);
+          }
+        }, delayMs);
+      }
+    }
+
+    function goToAccusation() {
+      clearRoundTimer();
+      SoundFX.playTap();
+      state.screen = 'accusation';
+      render();
+      broadcastRoomState();
+    }
+
+    function makeAccusation(suspectId) {
+      clearRoundTimer();
+      const suspect = state.game.players.find((p) => p.id === suspectId);
+      const police = state.game.players.find((p) => p.roleId === 'police');
+      const kallan = state.game.players.find((p) => p.roleId === 'kallan');
+      if (!suspect || !police || !kallan) return;
+
+      const caught = suspect.id === kallan.id;
+      state.game.accusedId = suspect.id;
+      state.game.caught = caught;
+
+      const policePts = state.settings.rolePoints.police ?? 500;
+
+      state.game.players.forEach((p) => {
+        let delta = 0;
+        if (p.roleId === 'police') {
+          delta = caught ? policePts : 0;
+        } else if (p.roleId === 'kallan') {
+          delta = caught ? 0 : policePts;
+        } else {
+          delta = state.settings.rolePoints[p.roleId] ?? 0;
+        }
+        p.lastDelta = delta;
+        p.score += delta;
+      });
+
+      state.screen = 'verdict';
+      SoundFX.playStamp(caught);
+      triggerVibration(caught ? [60, 40, 140] : [180, 60, 180]);
+      render();
+      broadcastRoomState();
+    }
+
+    function proceedFromVerdict() {
+      SoundFX.playTap();
+      if (state.game.currentRound >= state.game.totalRounds) {
+        state.screen = 'finalResults';
+        recordHumanRankedStatsIfEligible();
+      } else {
+        state.screen = 'scoreboard';
+      }
+      render();
+      broadcastRoomState();
+    }
+
+    function startNextRound() {
+      SoundFX.playTap();
+      state.game.currentRound++;
+      dealNewRound();
+    }
+
+    /*************************************************************************
+     * 5. ONLINE MULTIPLAYER ROOMS & BOT-FREE HUMAN LEADERBOARD
+     *************************************************************************/
+    let roomChannel = null;
+    let unsubscribeCloudRoom = null;
+
+    function setupRoomChannel(code) {
+      if (roomChannel) {
+        try { roomChannel.close(); } catch (e) {}
+        roomChannel = null;
+      }
+      if ('BroadcastChannel' in window) {
+        roomChannel = new BroadcastChannel(`kp_room_${code}`);
+        roomChannel.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg) return;
+          if (msg.type === 'JOIN' && state.online.isHost) {
+            const exists = state.online.connectedPlayers.some(
+              (p) => p.id === msg.id || p.name.toLowerCase() === String(msg.name || '').toLowerCase()
+            );
+            if (!exists && state.online.connectedPlayers.length < 8) {
+              state.online.connectedPlayers.push({
+                id: msg.id,
+                uid: msg.uid || '',
+                name: msg.name,
+                isBot: false
+              });
+              broadcastRoomState();
+              render();
+            }
+          } else if (msg.type === 'SYNC_STATE' && !state.online.isHost) {
+            applySyncedRoomPayload(msg.payload);
+          } else if (msg.type === 'CHAT' && msg.chat) {
+            if (!state.online.chatMessages.some((m) => m.id === msg.chat.id)) {
+              state.online.chatMessages.push(msg.chat);
+              SoundFX.playWalkieTalkie(false);
+              renderRadioChatTable();
+            }
+          }
+        };
+      }
+    }
+
+    function applySyncedRoomPayload(payload) {
+      if (!payload) return;
+      if (Array.isArray(payload.connectedPlayers)) {
+        state.online.connectedPlayers = payload.connectedPlayers;
+      }
+      if (Array.isArray(payload.chatMessages)) {
+        state.online.chatMessages = payload.chatMessages;
+      }
+      if (payload.activeOnlineGame && payload.game) {
+        state.online.activeOnlineGame = true;
+        state.mode = 'online';
+        state.game.currentRound = payload.game.currentRound;
+        state.game.totalRounds = payload.game.totalRounds;
+        state.game.players = payload.game.players;
+        state.game.accusedId = payload.game.accusedId;
+        state.game.caught = payload.game.caught;
+        if (payload.screen && payload.screen !== 'deal') {
+          state.screen = payload.screen;
+        }
+      }
+      render();
+    }
+
+    async function broadcastRoomState() {
+      if (state.mode !== 'online' || !state.online.roomCode) return;
+      const payload = {
+        connectedPlayers: state.online.connectedPlayers,
+        chatMessages: state.online.chatMessages.slice(-30),
+        activeOnlineGame: state.online.activeOnlineGame,
+        screen: state.screen,
+        game: state.online.activeOnlineGame
+          ? {
+              currentRound: state.game.currentRound,
+              totalRounds: state.game.totalRounds,
+              players: state.game.players,
+              accusedId: state.game.accusedId,
+              caught: state.game.caught
+            }
+          : null
+      };
+
+      if (roomChannel) {
+        roomChannel.postMessage({ type: 'SYNC_STATE', payload });
+      }
+
+      const cloud = window.KPCloud;
+      if (cloud && cloud.ready && cloud.getUser() && state.online.isHost) {
+        try {
+          const roomRef = cloud.doc(
+            cloud.getDb(),
+            'artifacts',
+            cloud.getAppId(),
+            'public',
+            'data',
+            'kp_rooms',
+            state.online.roomCode
+          );
+          await cloud.setDoc(
+            roomRef,
+            {
+              ...payload,
+              updatedAt: cloud.serverTimestamp()
+            },
+            { merge: true }
+          );
+        } catch (e) {}
+      }
+    }
+
+    function subscribeToCloudRoom(code) {
+      if (unsubscribeCloudRoom) {
+        try { unsubscribeCloudRoom(); } catch (e) {}
+        unsubscribeCloudRoom = null;
+      }
+      const cloud = window.KPCloud;
+      if (!cloud || !cloud.ready || !cloud.getUser()) return;
+
+      const roomRef = cloud.doc(
+        cloud.getDb(),
+        'artifacts',
+        cloud.getAppId(),
+        'public',
+        'data',
+        'kp_rooms',
+        code
+      );
+      unsubscribeCloudRoom = cloud.onSnapshot(
+        roomRef,
+        (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data();
+          if (!state.online.isHost) {
+            applySyncedRoomPayload(data);
+          } else if (Array.isArray(data.connectedPlayers)) {
+            state.online.connectedPlayers = data.connectedPlayers;
+            if (Array.isArray(data.chatMessages)) {
+              state.online.chatMessages = data.chatMessages;
+            }
+            render();
+          }
+        },
+        () => {}
+      );
+    }
+
+    async function createOnlineRoom() {
+      const nameInput = document.getElementById('online-agent-name');
+      const agentName = (nameInput ? nameInput.value.trim() : state.online.myName) || 'Agent Dev';
+      state.online.myName = agentName;
+      savePersistedState();
+
+      const code = 'KP' + Math.floor(100 + Math.random() * 900);
+      const myId = 'agent_' + Math.random().toString(36).slice(2, 8);
+      const cloud = window.KPCloud;
+      const myUid = cloud && cloud.getUser() ? cloud.getUser().uid : '';
+
+      state.mode = 'online';
+      state.online.roomCode = code;
+      state.online.myPlayerId = myId;
+      state.online.isHost = true;
+      state.online.activeOnlineGame = false;
+      state.online.statsRecordedForRound = 0;
+      state.online.connectedPlayers = [{ id: myId, uid: myUid, name: agentName, isBot: false }];
+      state.online.chatMessages = [
+        {
+          id: 'sys_1',
+          sender: 'DISPATCH',
+          text: `Channel ${code} secured. Waiting for 4–8 suspects.`,
+          time: getNowTimestamp(),
+          isAudio: false
+        }
+      ];
+
+      setupRoomChannel(code);
+
+      if (cloud && cloud.ready && cloud.getUser()) {
+        try {
+          const roomRef = cloud.doc(
+            cloud.getDb(),
+            'artifacts',
+            cloud.getAppId(),
+            'public',
+            'data',
+            'kp_rooms',
+            code
+          );
+          await cloud.setDoc(roomRef, {
+            roomCode: code,
+            hostId: myId,
+            connectedPlayers: state.online.connectedPlayers,
+            chatMessages: state.online.chatMessages,
+            activeOnlineGame: false,
+            updatedAt: cloud.serverTimestamp()
+          });
+          subscribeToCloudRoom(code);
+        } catch (e) {}
+      }
+
+      SoundFX.playWalkieTalkie(true);
+      render();
+    }
+
+    async function joinOnlineRoom() {
+      const nameInput = document.getElementById('online-agent-name');
+      const codeInput = document.getElementById('online-room-code-input');
+      const agentName = (nameInput ? nameInput.value.trim() : state.online.myName) || 'Agent Dev';
+      const code = (codeInput ? codeInput.value.trim().toUpperCase() : '').replace(/[^A-Z0-9]/g, '');
+
+      if (code.length < 4) {
+        showToast('Enter a valid 5-character room code (e.g. KP123)');
+        return;
+      }
+
+      state.online.myName = agentName;
+      savePersistedState();
+
+      const myId = 'agent_' + Math.random().toString(36).slice(2, 8);
+      const cloud = window.KPCloud;
+      const myUid = cloud && cloud.getUser() ? cloud.getUser().uid : '';
+
+      state.mode = 'online';
+      state.online.roomCode = code;
+      state.online.myPlayerId = myId;
+      state.online.isHost = false;
+      state.online.activeOnlineGame = false;
+      state.online.connectedPlayers = [{ id: myId, uid: myUid, name: agentName, isBot: false }];
+      state.online.chatMessages = [
+        {
+          id: 'sys_join_' + Date.now(),
+          sender: 'DISPATCH',
+          text: `${agentName} tuned into frequency ${code}.`,
+          time: getNowTimestamp(),
+          isAudio: false
+        }
+      ];
+
+      setupRoomChannel(code);
+
+      if (cloud && cloud.ready && cloud.getUser()) {
+        try {
+          const roomRef = cloud.doc(
+            cloud.getDb(),
+            'artifacts',
+            cloud.getAppId(),
+            'public',
+            'data',
+            'kp_rooms',
+            code
+          );
+          const snap = await cloud.getDoc(roomRef);
+          if (snap.exists()) {
+            const data = snap.data();
+            const existing = Array.isArray(data.connectedPlayers) ? [...data.connectedPlayers] : [];
+            const existingMatch = existing.find(
+              (p) => (myUid && p.uid === myUid) || p.name.toLowerCase() === agentName.toLowerCase()
+            );
+            if (existingMatch) {
+              state.online.myPlayerId = existingMatch.id;
+            } else if (existing.length < 8) {
+              existing.push({ id: myId, uid: myUid, name: agentName, isBot: false });
+              await cloud.updateDoc(roomRef, {
+                connectedPlayers: existing,
+                updatedAt: cloud.serverTimestamp()
+              });
+            }
+          }
+          subscribeToCloudRoom(code);
+        } catch (e) {
+          console.warn('Cloud room join fallback:', e);
+        }
+      }
+
+      if (roomChannel) {
+        roomChannel.postMessage({ type: 'JOIN', id: myId, uid: myUid, name: agentName });
+      }
+      SoundFX.playWalkieTalkie(true);
+      render();
+    }
+
+    function copyRoomInviteLink() {
+      if (!state.online.roomCode) return;
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const inviteUrl = `${baseUrl}?room=${encodeURIComponent(state.online.roomCode)}`;
+      const tempInput = document.createElement('input');
+      tempInput.value = inviteUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`📋 Invite Link Copied (${state.online.roomCode})`);
+      } catch (e) {
+        showToast(`Room Code: ${state.online.roomCode}`);
+      }
+      document.body.removeChild(tempInput);
+      SoundFX.playTap();
+    }
+
+    async function removeLobbyPlayer(playerId) {
+      if (!state.online.isHost || playerId === state.online.myPlayerId) return;
+      state.online.connectedPlayers = state.online.connectedPlayers.filter((p) => p.id !== playerId);
+      SoundFX.playTap();
+      broadcastRoomState();
+
+      const cloud = window.KPCloud;
+      if (cloud && cloud.ready && cloud.getUser() && state.online.roomCode) {
+        try {
+          const roomRef = cloud.doc(
+            cloud.getDb(),
+            'artifacts',
+            cloud.getAppId(),
+            'public',
+            'data',
+            'kp_rooms',
+            state.online.roomCode
+          );
+          await cloud.updateDoc(roomRef, {
+            connectedPlayers: state.online.connectedPlayers
+          });
+        } catch (e) {}
+      }
+      render();
+    }
+
+    function addBotToOnlineRoom() {
+      if (state.online.connectedPlayers.length >= 8) return;
+      const botNames = ['Constable Nair', 'Sub-Inspector Menon', 'Head Constable Kurup', 'Havildar Varma', 'ASI Pillai'];
+      const used = new Set(state.online.connectedPlayers.map((p) => p.name));
+      const nextBot = botNames.find((b) => !used.has(b)) || `Officer ${state.online.connectedPlayers.length + 1}`;
+      state.online.connectedPlayers.push({
+        id: 'bot_' + Math.random().toString(36).slice(2, 7),
+        uid: '',
+        name: nextBot,
+        isBot: true
+      });
+      SoundFX.playTap();
+      broadcastRoomState();
+      render();
+    }
+
+    function startOnlineMatch() {
+      if (state.online.connectedPlayers.length < 4) {
+        showToast('Need 4 to 8 players to start!');
+        return;
+      }
+      state.mode = 'online';
+      state.online.activeOnlineGame = true;
+      state.game.currentRound = 1;
+      state.game.totalRounds = state.settings.defaultRounds;
+      state.game.players = state.online.connectedPlayers.map((p) => ({
+        id: p.id,
+        uid: p.uid || '',
+        name: p.name,
+        roleId: '',
+        score: 0,
+        lastDelta: 0,
+        isBot: Boolean(p.isBot)
+      }));
+      dealNewRound();
+    }
+
+    function leaveOnlineRoom() {
+      if (unsubscribeCloudRoom) {
+        try { unsubscribeCloudRoom(); } catch (e) {}
+        unsubscribeCloudRoom = null;
+      }
+      if (roomChannel) {
+        try { roomChannel.close(); } catch (e) {}
+        roomChannel = null;
+      }
+      state.online.roomCode = '';
+      state.online.connectedPlayers = [];
+      state.online.chatMessages = [];
+      state.online.activeOnlineGame = false;
+      state.mode = 'local';
+      state.screen = 'home';
+      render();
+    }
+
+    // Strict Human-Only Ranked Stats Recording (Excludes any match containing bots)
+    async function recordHumanRankedStatsIfEligible() {
+      if (state.mode !== 'online' || !state.online.roomCode) return;
+      if (state.online.statsRecordedForRound === state.game.currentRound) return;
+
+      const hasBots = state.game.players.some((p) => p.isBot);
+      if (hasBots) {
+        showToast('Practice match with AI Bots — excluded from Human Rankings.');
+        return;
+      }
+
+      const cloud = window.KPCloud;
+      if (!cloud || !cloud.ready || !cloud.getUser()) return;
+
+      const me = state.game.players.find((p) => p.id === state.online.myPlayerId);
+      if (!me || me.isBot) return;
+
+      state.online.statsRecordedForRound = state.game.currentRound;
+      const topScore = Math.max(...state.game.players.map((p) => p.score));
+      const won = me.score === topScore && topScore > 0;
+
+      try {
+        const uid = cloud.getUser().uid;
+        const lbRef = cloud.doc(
+          cloud.getDb(),
+          'artifacts',
+          cloud.getAppId(),
+          'public',
+          'data',
+          'kp_human_leaderboard',
+          uid
+        );
+        await cloud.setDoc(
+          lbRef,
+          {
+            uid,
+            name: me.name,
+            totalPoints: cloud.increment(me.score),
+            matchesPlayed: cloud.increment(1),
+            wins: cloud.increment(won ? 1 : 0),
+            isHumanVerified: true,
+            updatedAt: cloud.serverTimestamp()
+          },
+          { merge: true }
+        );
+        window.loadHumanLeaderboard();
+      } catch (e) {
+        console.warn('Leaderboard update skipped:', e);
+      }
+    }
+
+    window.loadHumanLeaderboard = async function () {
+      const cloud = window.KPCloud;
+      if (!cloud || !cloud.ready || !cloud.getUser()) return;
+      state.online.leaderboardLoading = true;
+      try {
+        const colRef = cloud.collection(
+          cloud.getDb(),
+          'artifacts',
+          cloud.getAppId(),
+          'public',
+          'data',
+          'kp_human_leaderboard'
+        );
+        const snap = await cloud.getDocs(colRef);
+        const list = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (d && d.isHumanVerified === true) {
+            list.push(d);
+          }
+        });
+        list.sort((a, b) => (b.totalPoints || 0) - (a.totalPoints || 0));
+        state.online.leaderboard = list.slice(0, 10);
+      } catch (e) {}
+      state.online.leaderboardLoading = false;
+      if (state.screen === 'onlineLobby') render();
+    };
+
+    /*************************************************************************
+     * 6. WALKIE-TALKIE RADIO CHAT & PTT AUDIO RECORDING
+     *************************************************************************/
+    let mediaRecorder = null;
+    let audioChunks = [];
+    const recordedAudioBlobs = {};
+
+    function sendRadioTextMessage(customText = null) {
+      const input = document.getElementById('radio-chat-input');
+      const rawText = customText !== null ? customText : input ? input.value.trim() : '';
+      if (!rawText) return;
+      if (input && customText === null) input.value = '';
+
+      const chatObj = {
+        id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        sender: state.online.myName || 'Agent',
+        text: rawText,
+        time: getNowTimestamp(),
+        isAudio: false
+      };
+
+      state.online.chatMessages.push(chatObj);
+      SoundFX.playWalkieTalkie(true);
+      if (roomChannel) roomChannel.postMessage({ type: 'CHAT', chat: chatObj });
+      broadcastRoomState();
+      renderRadioChatTable();
+    }
+
+    async function startWalkiePTT(ev) {
+      if (ev) ev.preventDefault();
+      const btn = document.getElementById('ptt-hold-btn');
+      if (btn) btn.classList.add('bg-[#B3261E]', 'text-white');
+      SoundFX.playWalkieTalkie(true);
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          audioChunks = [];
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach((tr) => tr.stop());
+            const clipId = 'ptt_' + Date.now();
+            if (audioChunks.length > 0) {
+              const blob = new Blob(audioChunks, { type: 'audio/webm' });
+              recordedAudioBlobs[clipId] = URL.createObjectURL(blob);
+            }
+            pushWalkieAudioDispatch(clipId);
+          };
+          mediaRecorder.start();
+        } else {
+          mediaRecorder = 'simulated';
+        }
+      } catch (err) {
+        mediaRecorder = 'simulated';
+      }
+    }
+
+    function stopWalkiePTT(ev) {
+      if (ev) ev.preventDefault();
+      const btn = document.getElementById('ptt-hold-btn');
+      if (btn) btn.classList.remove('bg-[#B3261E]', 'text-white');
+
+      if (!mediaRecorder) return;
+      if (mediaRecorder === 'simulated') {
+        mediaRecorder = null;
+        pushWalkieAudioDispatch('sim_' + Date.now());
+      } else {
+        try {
+          if (mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+        } catch (e) {}
+        mediaRecorder = null;
+      }
+    }
+
+    function pushWalkieAudioDispatch(clipId) {
+      const chatObj = {
+        id: clipId,
+        sender: state.online.myName || 'Agent',
+        text: '🎙️ [Walkie-Talkie Voice Dispatch]',
+        time: getNowTimestamp(),
+        isAudio: true,
+        clipId
+      };
+      state.online.chatMessages.push(chatObj);
+      SoundFX.playWalkieTalkie(false);
+      if (roomChannel) roomChannel.postMessage({ type: 'CHAT', chat: chatObj });
+      broadcastRoomState();
+      renderRadioChatTable();
+    }
+
+    function playWalkieClip(clipId) {
+      SoundFX.playWalkieTalkie(false);
+      if (recordedAudioBlobs[clipId]) {
+        const audio = new Audio(recordedAudioBlobs[clipId]);
+        audio.play().catch(() => {});
+      } else {
+        showToast('📻 Playing encrypted radio burst...');
+      }
+    }
+
+    function renderRadioChatTable() {
+      const container = document.getElementById('persistent-radio-chat');
+      if (!container) return;
+
+      if (!state.online.roomCode) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const msgsHtml = state.online.chatMessages
+        .slice(-18)
+        .map((m) => {
+          const playBtn = m.isAudio
+            ? `<button onclick="playWalkieClip('${escapeHtml(m.clipId || m.id)}')" class="ml-1.5 px-1.5 py-0.5 rounded bg-[#B3261E] text-white text-[9px] font-bold">▶ PLAY</button>`
+            : '';
+          return `
+            <div class="text-[11px] leading-snug py-0.5 border-b border-[#6B5B3E]/20 flex items-baseline justify-between gap-1">
+              <div>
+                <span class="text-[9px] text-[#6B5B3E] font-bold">[${escapeHtml(m.time || getNowTimestamp())}]</span>
+                <span class="font-bold text-[#1B1B1B]">${escapeHtml(m.sender)}:</span>
+                <span class="text-[#2C2518]">${escapeHtml(m.text)}</span>
+                ${playBtn}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.innerHTML = `
+        <div class="mt-3 bg-[#F3E7C8] border-2 border-[#6B5B3E] rounded-xl p-2 shadow-inner">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase text-[#4A3E2A] pb-1 border-b border-[#6B5B3E]/30">
+            <span>📻 RADIO DISPATCH • ${escapeHtml(state.online.roomCode)}</span>
+            <div class="flex items-center gap-1">
+              ${['🕵️', '👀', '🚨', '🤥', '😂']
+                .map(
+                  (em) =>
+                    `<button onclick="sendRadioTextMessage('${em}')" class="px-1 rounded hover:bg-[#E8D9B0] text-xs">${em}</button>`
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div id="radio-chat-feed" class="max-h-20 overflow-y-auto my-1 pr-1 flex flex-col">
+            ${msgsHtml || '<div class="text-[10px] italic text-[#6B5B3E]">No radio transmissions yet...</div>'}
+          </div>
+
+          <div class="flex items-center gap-1 pt-1">
+            <input
+              id="radio-chat-input"
+              type="text"
+              placeholder="Send radio clue..."
+              onkeydown="if(event.key==='Enter') sendRadioTextMessage()"
+              class="flex-1 min-w-0 px-2 py-1 rounded bg-white/90 border border-[#6B5B3E] text-xs text-[#1B1B1B] focus:outline-none"
+            />
+            <button
+              onclick="sendRadioTextMessage()"
+              class="px-2.5 py-1 rounded bg-[#1B1B1B] text-[#E8D9B0] text-[10px] font-bold uppercase"
+            >
+              Send
+            </button>
+            <button
+              id="ptt-hold-btn"
+              onmousedown="startWalkiePTT(event)"
+              onmouseup="stopWalkiePTT(event)"
+              onmouseleave="stopWalkiePTT(event)"
+              ontouchstart="startWalkiePTT(event)"
+              ontouchend="stopWalkiePTT(event)"
+              class="px-2 py-1 rounded bg-[#E8D9B0] border border-[#6B5B3E] text-[#1B1B1B] text-[10px] font-bold select-none"
+              title="Hold to transmit Walkie-Talkie voice"
+            >
+              🎙️ PTT
+            </button>
+          </div>
+        </div>
+      `;
+
+      const feed = document.getElementById('radio-chat-feed');
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    /*************************************************************************
+     * 7. SCREEN RENDERERS
+     *************************************************************************/
+    function renderHomeScreen() {
+      const menuItems = [
+        { id: 'localSetup', label: t('localPlay'), sub: '1 Device • Pass & Play', border: '#B3261E', icon: '🗂️' },
+        { id: 'onlineLobby', label: t('onlinePlay'), sub: 'Multi-Device Room & Rankings', border: '#1B1B1B', icon: '📻' },
+        { id: 'howToPlay', label: t('howToPlay'), sub: 'Rules & Roles Briefing', border: '#6B5B3E', icon: '📋' },
+        { id: 'story', label: t('theStory'), sub: 'Madathil Kovilakam Theft', border: '#6B5B3E', icon: '🕯️' },
+        { id: 'settings', label: t('settings'), sub: 'Language, Audio & Points', border: '#6B5B3E', icon: '⚙️' }
+      ];
+
+      return `
+        <div class="flex flex-col justify-between flex-1">
+          <div class="text-center pt-1">
+            <div class="rubber-stamp text-xs sm:text-sm mb-2">CONFIDENTIAL</div>
+            <h1 class="font-stencil text-2xl sm:text-3xl text-[#1B1B1B] leading-tight">
+              ${t('titleEn')}
+            </h1>
+            <h2 class="font-malayalam text-xl sm:text-2xl font-extrabold text-[#B3261E] mt-0.5">
+              ${t('titleMl')}
+            </h2>
+            <p class="text-xs text-[#4A3E2A] mt-1.5 font-bold tracking-wide">
+              "${t('tagline')}"
+            </p>
+          </div>
+
+          <div class="my-4 flex flex-col gap-2.5">
+            ${menuItems
+              .map(
+                (item) => `
+              <button
+                onclick="navigateMenu('${item.id}')"
+                style="border-left-color: ${item.border};"
+                class="file-tab-btn w-full text-left px-4 py-3 rounded-xl flex items-center justify-between"
+              >
+                <div>
+                  <div class="font-stencil text-base sm:text-lg text-[#1B1B1B]">${item.label}</div>
+                  <div class="text-[11px] text-[#4A3E2A]">${item.sub}</div>
+                </div>
+                <span class="text-xl">${item.icon}</span>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function navigateMenu(target) {
+      SoundFX.playTap();
+      if (target === 'onlineLobby') {
+        state.screen = 'onlineLobby';
+        if (typeof window.loadHumanLeaderboard === 'function') window.loadHumanLeaderboard();
+      } else {
+        state.screen = target;
+      }
+      render();
+    }
+
+    function renderLocalSetupScreen() {
+      const count = state.setup.playerCount;
+      const inputsHtml = Array.from({ length: count })
+        .map(
+          (_, idx) => `
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold w-6 text-[#4A3E2A]">#${idx + 1}</span>
+          <input
+            id="player-name-${idx}"
+            type="text"
+            value="${escapeHtml(state.setup.playerNames[idx] || `Suspect ${idx + 1}`)}"
+            placeholder="Suspect ${idx + 1}"
+            class="flex-1 px-3 py-2 rounded-lg bg-[#FAF4E4] border border-[#6B5B3E] text-sm font-bold text-[#1B1B1B] focus:outline-none focus:border-[#B3261E]"
+          />
+        </div>
+      `
+        )
+        .join('');
+
+      return `
+        <div class="flex flex-col justify-between flex-1 gap-3">
+          <div>
+            <button onclick="goHome()" class="text-xs font-bold text-[#6B5B3E] underline mb-2">${t('backHome')}</button>
+            <h2 class="font-stencil text-xl text-[#1B1B1B]">CASE DOSSIER SETUP</h2>
+
+            <!-- Player Count Selector -->
+            <div class="mt-3">
+              <label class="block text-xs font-bold uppercase text-[#4A3E2A] mb-1">${t('playersCount')}</label>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${[4, 5, 6, 7, 8]
+                  .map(
+                    (n) => `
+                  <button
+                    onclick="setSetupPlayerCount(${n})"
+                    class="py-2 rounded-lg font-stencil text-sm border-2 transition ${
+                      count === n
+                        ? 'bg-[#1B1B1B] text-[#E8D9B0] border-[#1B1B1B]'
+                        : 'bg-[#F4EAD0] text-[#1B1B1B] border-[#6B5B3E]'
+                    }"
+                  >${n}</button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Rounds Selector -->
+            <div class="mt-3">
+              <label class="block text-xs font-bold uppercase text-[#4A3E2A] mb-1">${t('roundsCount')}</label>
+              <div class="grid grid-cols-3 gap-2">
+                ${[3, 5, 10]
+                  .map(
+                    (r) => `
+                  <button
+                    onclick="setSetupRounds(${r})"
+                    class="py-1.5 rounded-lg font-stencil text-sm border-2 transition ${
+                      state.setup.totalRounds === r
+                        ? 'bg-[#B3261E] text-white border-[#B3261E]'
+                        : 'bg-[#F4EAD0] text-[#1B1B1B] border-[#6B5B3E]'
+                    }"
+                  >${r} ROUNDS</button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Player Names -->
+            <div class="mt-3 max-h-48 overflow-y-auto pr-1 flex flex-col gap-2">
+              ${inputsHtml}
+            </div>
+          </div>
+
+          <button
+            onclick="startLocalCase()"
+            class="w-full py-3.5 rounded-xl bg-[#B3261E] text-white font-stencil text-base tracking-wider shadow-lg active:scale-95 transition"
+          >
+            ${t('startCase')}
+          </button>
+        </div>
+      `;
+    }
+
+    function setSetupPlayerCount(n) {
+      state.setup.playerCount = n;
+      SoundFX.playTap();
+      render();
+    }
+
+    function setSetupRounds(r) {
+      state.setup.totalRounds = r;
+      SoundFX.playTap();
+      render();
+    }
+
+    function renderDealScreen() {
+      const count = state.game.players.length;
+      const chitsVisual = Array.from({ length: count })
+        .map(
+          (_, i) => `
+        <div
+          style="animation-delay: ${i * 0.09}s;"
+          class="chit-paper animate-chit-swirl w-16 h-12 rounded-md flex items-center justify-center shadow-md"
+        >
+          <div class="chit-crease-h"></div>
+          <div class="chit-crease-v"></div>
+          <span class="text-[9px] font-bold text-[#6B5B3E] uppercase">KP-${i + 1}</span>
+        </div>
+      `
+        )
+        .join('');
+
+      return `
+        <div class="flex flex-col justify-between flex-1 text-center">
+          <div>
+            <div class="text-xs font-bold text-[#6B5B3E] uppercase">
+              ROUND ${state.game.currentRound} OF ${state.game.totalRounds}
+            </div>
+            <h2 class="font-stencil text-xl text-[#1B1B1B] mt-1">SHUFFLING FOLDED CHITS</h2>
+            <p class="text-xs text-[#4A3E2A] mt-1">Roles are being folded & mixed on the investigation table...</p>
+          </div>
+
+          <div class="felt-table rounded-2xl p-6 my-4 min-h-[210px] flex flex-wrap items-center justify-center gap-4">
+            ${chitsVisual}
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <button
+              onclick="dealNewRound()"
+              class="w-full py-2.5 rounded-xl bg-[#F4EAD0] border-2 border-[#6B5B3E] text-[#1B1B1B] font-stencil text-sm"
+            >
+              🔀 SHUFFLE AGAIN
+            </button>
+            <button
+              onclick="proceedFromDealToReveal()"
+              class="w-full py-3.5 rounded-xl bg-[#1B1B1B] text-[#E8D9B0] font-stencil text-base tracking-wider shadow-lg"
+            >
+              DISTRIBUTE CHITS →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPrivacyCoverScreen() {
+      const player = state.game.players[state.game.revealIndex];
+      return `
+        <div class="flex flex-col justify-between flex-1 text-center py-4">
+          <div class="rubber-stamp mx-auto text-xs">EYES ONLY</div>
+          <div class="my-auto">
+            <p class="text-xs font-bold uppercase text-[#4A3E2A]">${t('passDeviceTo')}</p>
+            <h2 class="font-stencil text-3xl text-[#1B1B1B] mt-2">${escapeHtml(player ? player.name : '')}</h2>
+            <p class="text-xs text-[#6B5B3E] mt-3 max-w-xs mx-auto">
+              Ensure no other suspect is looking at the screen before opening your chit.
+            </p>
+          </div>
+          <button
+            onclick="openNextPlayerPick()"
+            class="w-full py-4 rounded-xl bg-[#B3261E] text-white font-stencil text-base tracking-wider shadow-lg"
+          >
+            I AM ${escapeHtml(player ? player.name.toUpperCase() : 'READY')} →
+          </button>
+        </div>
+      `;
+    }
+
+    function openNextPlayerPick() {
+      SoundFX.playTap();
+      state.screen = 'revealChit';
+      render();
+    }
+
+    function renderRevealChitScreen() {
+      const player = state.game.players[state.game.revealIndex];
+      if (!player) return '';
+
+      if (state.mode === 'local' && !state.game.pickedChitForCurrent) {
+        const unclaimed = state.game.tableChits.filter((c) => !c.claimedBy);
+        if (unclaimed.length <= 1) {
+          if (unclaimed.length === 1) {
+            unclaimed[0].claimedBy = player.id;
+            player.roleId = unclaimed[0].roleId;
+          }
+          state.game.pickedChitForCurrent = true;
+        } else {
+          const tableHtml = state.game.tableChits
+            .map((c, idx) => {
+              if (c.claimedBy) {
+                return `
+                  <div class="w-24 h-16 rounded-lg border border-dashed border-white/25 flex items-center justify-center text-[10px] text-white/35 font-bold">
+                    TAKEN
+                  </div>
+                `;
+              }
+              const rot = ((idx * 17) % 14) - 7;
+              return `
+                <button
+                  onclick="claimTableChit(${idx})"
+                  style="transform: rotate(${rot}deg);"
+                  class="chit-paper w-24 h-16 rounded-lg flex flex-col items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition"
+                >
+                  <div class="chit-crease-h"></div>
+                  <div class="chit-crease-v"></div>
+                  <span class="text-[10px] font-bold text-[#1B1B1B]">FOLDED CHIT</span>
+                  <span class="text-[9px] text-[#B3261E] font-bold">TAP TO PICK</span>
+                </button>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="flex flex-col justify-between flex-1 text-center">
+              <div>
+                <div class="text-xs font-bold uppercase text-[#4A3E2A]">AGENT: <span class="underline text-[#1B1B1B]">${escapeHtml(player.name)}</span></div>
+                <h2 class="font-stencil text-lg text-[#1B1B1B] mt-1">PICK A FOLDED CHIT FROM THE TABLE</h2>
+                <p class="text-[11px] text-[#4A3E2A] mt-0.5">Tap any folded paper chit below to claim your secret role, or reshuffle the pile.</p>
+              </div>
+
+              <div class="felt-table rounded-2xl p-5 my-3 min-h-[210px] grid grid-cols-2 gap-4 place-items-center">
+                ${tableHtml}
+              </div>
+
+              <button
+                onclick="reshuffleTableChits()"
+                class="w-full py-2.5 rounded-xl bg-[#F4EAD0] border-2 border-[#6B5B3E] text-[#1B1B1B] font-stencil text-xs"
+              >
+                🔀 SHUFFLE REMAINING CHITS
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      const role = ROLES_CATALOG.find((r) => r.id === player.roleId) || ROLES_CATALOG[0];
+      const pts = state.settings.rolePoints[role.id] ?? role.defaultPoints;
+
+      return `
+        <div class="flex flex-col justify-between flex-1 text-center">
+          <div>
+            <div class="text-xs font-bold uppercase text-[#4A3E2A]">SUSPECT DOSSIER</div>
+            <h2 class="font-stencil text-2xl text-[#1B1B1B]">${escapeHtml(player.name)}</h2>
+            <p class="text-xs text-[#6B5B3E] mt-0.5">${t('holdToUnfold')}</p>
+          </div>
+
+          <div class="my-4 flex items-center justify-center">
+            <div
+              id="secret-chit-card"
+              onmousedown="startPeekChit(event)"
+              onmouseup="endPeekChit(event)"
+              onmouseleave="endPeekChit(event)"
+              ontouchstart="startPeekChit(event)"
+              ontouchend="endPeekChit(event)"
+              class="chit-paper w-full max-w-[280px] h-56 rounded-2xl p-5 flex flex-col items-center justify-center cursor-pointer select-none shadow-2xl"
+            >
+              <div class="chit-crease-h"></div>
+              <div class="chit-crease-v"></div>
+
+              <div id="chit-folded-face" class="flex flex-col items-center justify-center">
+                <div class="rubber-stamp text-sm mb-3">TOP SECRET</div>
+                <div class="font-stencil text-base text-[#1B1B1B]">FOLDED CHIT</div>
+                <div class="text-xs text-[#4A3E2A] mt-2 font-bold">👆 PRESS & HOLD TO PEEK</div>
+              </div>
+
+              <div id="chit-unfolded-face" class="hidden flex-col items-center justify-center">
+                <span class="text-4xl mb-1">${role.badge}</span>
+                <div class="font-stencil text-2xl text-[#B3261E]">${role.nameEn.toUpperCase()}</div>
+                <div class="font-malayalam text-lg font-extrabold text-[#1B1B1B]">${role.nameMl}</div>
+                <div class="mt-1 px-3 py-0.5 rounded-full bg-[#1B1B1B] text-[#E8D9B0] text-xs font-bold">
+                  ${pts} PTS
+                </div>
+                <p class="text-[11px] text-[#4A3E2A] mt-2 leading-tight">
+                  ${state.lang === 'ml' ? role.descMl : role.descEn}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-[11px] text-[#6B5B3E] mb-2">${t('releaseToHide')}</p>
+            <button
+              onclick="completeCurrentReveal()"
+              class="w-full py-3.5 rounded-xl bg-[#1B1B1B] text-[#E8D9B0] font-stencil text-sm tracking-wider shadow-lg"
+            >
+              ${state.mode === 'online' ? 'PROCEED TO POLICE CALL →' : t('doneNext')}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startPeekChit(ev) {
+      if (ev) ev.preventDefault();
+      const folded = document.getElementById('chit-folded-face');
+      const unfolded = document.getElementById('chit-unfolded-face');
+      const card = document.getElementById('secret-chit-card');
+      const player = state.game.players[state.game.revealIndex];
+      if (!folded || !unfolded) return;
+
+      folded.classList.add('hidden');
+      unfolded.classList.remove('hidden');
+      unfolded.classList.add('flex');
+      if (card) card.style.transform = 'scale(1.04)';
+      SoundFX.playUnfold(player ? player.roleId : '');
+      triggerVibration(30);
+    }
+
+    function endPeekChit(ev) {
+      if (ev) ev.preventDefault();
+      const folded = document.getElementById('chit-folded-face');
+      const unfolded = document.getElementById('chit-unfolded-face');
+      const card = document.getElementById('secret-chit-card');
+      if (!folded || !unfolded) return;
+
+      unfolded.classList.add('hidden');
+      unfolded.classList.remove('flex');
+      folded.classList.remove('hidden');
+      if (card) card.style.transform = 'scale(1)';
+    }
+
+    function renderPoliceCallScreen() {
+      const policePlayer = state.game.players.find((p) => p.roleId === 'police');
+      const isMyDevicePolice =
+        state.mode === 'local' || (policePlayer && policePlayer.id === state.online.myPlayerId);
+
+      return `
+        <div class="flex flex-col justify-between flex-1 text-center">
+          <div>
+            <div class="rubber-stamp text-xs animate-stamp">${t('policeRevealed')}</div>
+            <h2 class="font-stencil text-2xl text-[#1B1B1B] mt-3">${t('whoIsPolice')}</h2>
+          </div>
+
+          <div class="my-4 bg-[#FAF4E4] border-2 border-[#1B1B1B] rounded-2xl p-5 shadow-lg">
+            <div class="text-4xl mb-2">🚓</div>
+            <div class="text-xs font-bold uppercase text-[#6B5B3E]">OFFICER IN CHARGE</div>
+            <div class="font-stencil text-2xl sm:text-3xl text-[#B3261E] mt-1">
+              ${escapeHtml(policePlayer ? policePlayer.name : 'Unknown')}
+            </div>
+
+            ${
+              state.settings.timerSeconds > 0
+                ? `
+              <div class="mt-4 pt-3 border-t border-[#6B5B3E]/30">
+                <div class="text-[10px] font-bold uppercase text-[#4A3E2A]">${t('interrogationTimer')}</div>
+                <div id="interrogation-timer-display" class="font-stencil text-3xl text-[#1B1B1B] mt-0.5">
+                  ${state.game.timerRemaining}s
+                </div>
+              </div>
+            `
+                : ''
+            }
+          </div>
+
+          ${
+            isMyDevicePolice
+              ? `
+            <button
+              onclick="goToAccusation()"
+              class="w-full py-3.5 rounded-xl bg-[#B3261E] text-white font-stencil text-base tracking-wider shadow-lg"
+            >
+              🚨 ${t('proceedAccuse')}
+            </button>
+          `
+              : `
+            <div class="p-3 rounded-xl bg-[#F4EAD0] border border-[#6B5B3E] text-xs font-bold text-[#4A3E2A]">
+              Waiting for Officer ${escapeHtml(policePlayer ? policePlayer.name : '')} to make an arrest...
+            </div>
+          `
+          }
+        </div>
+      `;
+    }
+
+    function renderAccusationScreen() {
+      const policePlayer = state.game.players.find((p) => p.roleId === 'police');
+      const suspects = state.game.players.filter((p) => p.roleId !== 'police');
+
+      return `
+        <div class="flex flex-col justify-between flex-1">
+          <div class="text-center">
+            <div class="text-xs font-bold uppercase text-[#B3261E]">OFFICER ${escapeHtml(policePlayer ? policePlayer.name : '')}</div>
+            <h2 class="font-stencil text-xl text-[#1B1B1B] mt-1">${t('selectSuspect')}</h2>
+          </div>
+
+          <div class="my-3 flex flex-col gap-2 max-h-72 overflow-y-auto pr-1">
+            ${suspects
+              .map(
+                (s) => `
+              <button
+                onclick="makeAccusation('${s.id}')"
+                class="file-tab-btn w-full px-4 py-3 rounded-xl flex items-center justify-between text-left"
+              >
+                <div>
+                  <div class="font-stencil text-base text-[#1B1B1B]">${escapeHtml(s.name)}</div>
+                  <div class="text-[10px] text-[#6B5B3E] uppercase">TAP TO ARREST SUSPECT</div>
+                </div>
+                <span class="text-xl">⛓️</span>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVerdictScreen() {
+      const caught = state.game.caught;
+      const accused = state.game.players.find((p) => p.id === state.game.accusedId);
+      const kallan = state.game.players.find((p) => p.roleId === 'kallan');
+
+      const revealedRows = state.game.players
+        .map((p) => {
+          const r = ROLES_CATALOG.find((item) => item.id === p.roleId) || ROLES_CATALOG[0];
+          return `
+            <div class="flex items-center justify-between px-3 py-1.5 rounded bg-[#FAF4E4] border border-[#6B5B3E]/40 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span>${r.badge}</span>
+                <span class="font-bold text-[#1B1B1B]">${escapeHtml(p.name)}</span>
+                <span class="text-[10px] text-[#6B5B3E]">(${r.nameEn} / ${r.nameMl})</span>
+              </div>
+              <span class="font-bold ${p.lastDelta > 0 ? 'text-[#1E6B3A]' : 'text-[#B3261E]'}">
+                +${p.lastDelta}
+              </span>
+            </div>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="flex flex-col justify-between flex-1 text-center">
+          <div>
+            <div
+              style="border-color: ${caught ? '#1E6B3A' : '#B3261E'}; color: ${caught ? '#1E6B3A' : '#B3261E'};"
+              class="rubber-stamp text-2xl animate-stamp"
+            >
+              ${caught ? t('verdictCaught') : t('verdictEscaped')}
+            </div>
+
+            <p class="text-xs font-bold text-[#1B1B1B] mt-3">
+              ${
+                caught
+                  ? `Bullseye! ${escapeHtml(kallan ? kallan.name : '')} was the Kallan!`
+                  : `Wrong arrest! ${escapeHtml(accused ? accused.name : '')} was innocent — ${escapeHtml(kallan ? kallan.name : '')} was the Kallan!`
+              }
+            </p>
+          </div>
+
+          <div class="my-3 flex flex-col gap-1.5 max-h-56 overflow-y-auto text-left">
+            ${revealedRows}
+          </div>
+
+          <button
+            onclick="proceedFromVerdict()"
+            class="w-full py-3.5 rounded-xl bg-[#1B1B1B] text-[#E8D9B0] font-stencil text-base tracking-wider shadow-lg"
+          >
+            VIEW SCORE LEDGER →
+          </button>
+        </div>
+      `;
+    }
+
+    function renderScoreboardScreen() {
+      const sorted = [...state.game.players].sort((a, b) => b.score - a.score);
+      return `
+        <div class="flex flex-col justify-between flex-1">
+          <div class="text-center">
+            <div class="text-xs font-bold text-[#6B5B3E]">ROUND ${state.game.currentRound} / ${state.game.totalRounds}</div>
+            <h2 class="font-stencil text-xl text-[#1B1B1B] mt-0.5">${t('ledgerTitle')}</h2>
+          </div>
+
+          <div class="my-3 bg-[#FAF4E4] border-2 border-[#6B5B3E] rounded-xl p-3 flex flex-col gap-2 max-h-64 overflow-y-auto">
+            ${sorted
+              .map(
+                (p, idx) => `
+              <div class="flex items-center justify-between pb-1.5 border-b border-[#6B5B3E]/30 text-xs">
+                <div>
+                  <span class="font-bold text-[#6B5B3E]">#${idx + 1}</span>
+                  <span class="font-bold text-[#1B1B1B] ml-1">${escapeHtml(p.name)}</span>
+                  <span class="text-[10px] text-[#1E6B3A] ml-1">(+${p.lastDelta})</span>
+                </div>
+                <span class="font-stencil text-base text-[#1B1B1B]">${p.score}</span>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+
+          <button
+            onclick="startNextRound()"
+            class="w-full py-3.5 rounded-xl bg-[#B3261E] text-white font-stencil text-base tracking-wider shadow-lg"
+          >
+            ${t('nextRound')}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderFinalResultsScreen() {
+      const sorted = [...state.game.players].sort((a, b) => b.score - a.score);
+      const winner = sorted[0];
+
+      return `
+        <div class="flex flex-col justify-between flex-1 text-center">
+          <div>
+            <div class="rubber-stamp text-lg animate-stamp">${t('caseClosed')}</div>
+            <h2 class="font-stencil text-xl text-[#1B1B1B] mt-2">${t('finalResults')}</h2>
+            <div class="mt-2 p-3 rounded-xl bg-[#FAF4E4] border-2 border-[#B3261E]">
+              <div class="text-[10px] font-bold uppercase text-[#6B5B3E]">TOP INVESTIGATOR</div>
+              <div class="font-stencil text-2xl text-[#B3261E]">🏆 ${escapeHtml(winner ? winner.name : '')}</div>
+              <div class="text-xs font-bold text-[#1B1B1B]">${winner ? winner.score : 0} TOTAL POINTS</div>
+            </div>
+          </div>
+
+          <div class="my-3 flex flex-col gap-1.5 max-h-48 overflow-y-auto text-left">
+            ${sorted
+              .map(
+                (p, idx) => `
+              <div class="flex items-center justify-between px-3 py-1.5 rounded bg-[#FAF4E4] border border-[#6B5B3E]/40 text-xs">
+                <span class="font-bold">#${idx + 1} ${escapeHtml(p.name)}</span>
+                <span class="font-stencil text-sm">${p.score} PTS</span>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              onclick="${state.mode === 'online' ? 'startOnlineMatch()' : 'startLocalCase()'}"
+              class="py-3 rounded-xl bg-[#B3261E] text-white font-stencil text-xs tracking-wider"
+            >
+              ${t('playAgain')}
+            </button>
+            <button
+              onclick="goHome()"
+              class="py-3 rounded-xl bg-[#1B1B1B] text-[#E8D9B0] font-stencil text-xs tracking-wider"
+            >
+              HOME MENU
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOnlineLobbyScreen() {
+      const lbRows =
+        state.online.leaderboard.length > 0
+          ? state.online.leaderboard
+              .map(
+                (entry, i) => `
+              <div class="flex items-center justify-between text-[11px] py-1 border-b border-[#6B5B3E]/25">
+                <span class="font-bold">#${i + 1} ${escapeHtml(entry.name || 'Agent')}</span>
+                <span class="font-bold text-[#B3261E]">${entry.totalPoints || 0} pts (${entry.wins || 0}W)</span>
+              </div>
+            `
+              )
+              .join('')
+          : `<div class="text-[10px] text-[#6B5B3E] italic">No human-only ranked matches recorded yet.</div>`;
+
+      if (!state.online.roomCode) {
+        return `
+          <div class="flex flex-col justify-between flex-1 gap-3">
+            <div>
+              <button onclick="goHome()" class="text-xs font-bold text-[#6B5B3E] underline mb-2">${t('backHome')}</button>
+              <h2 class="font-stencil text-xl text-[#1B1B1B]">SPECIAL BRANCH RADIO ROOM</h2>
+
+              <div class="mt-2">
+                <label class="block text-[10px] font-bold uppercase text-[#4A3E2A] mb-1">${t('yourName')}</label>
+                <input
+                  id="online-agent-name"
+                  type="text"
+                  value="${escapeHtml(state.online.myName)}"
+                  class="w-full px-3 py-2 rounded-lg bg-[#FAF4E4] border border-[#6B5B3E] text-sm font-bold text-[#1B1B1B]"
+                />
+              </div>
+
+              <div class="mt-3 grid grid-cols-1 gap-2">
+                <button
+                  onclick="createOnlineRoom()"
+                  class="w-full py-3 rounded-xl bg-[#B3261E] text-white font-stencil text-sm tracking-wider shadow"
+                >
+                  📻 ${t('createRoom')}
+                </button>
+
+                <div class="p-2.5 rounded-xl bg-[#F4EAD0] border border-[#6B5B3E]">
+                  <label class="block text-[10px] font-bold uppercase text-[#4A3E2A] mb-1">${t('roomCode')}</label>
+                  <div class="flex gap-2">
+                    <input
+                      id="online-room-code-input"
+                      type="text"
+                      maxlength="5"
+                      value="${escapeHtml(state.online.prefillCode || '')}"
+                      placeholder="KP123"
+                      class="flex-1 px-3 py-1.5 rounded bg-white border border-[#6B5B3E] text-sm font-bold uppercase"
+                    />
+                    <button
+                      onclick="joinOnlineRoom()"
+                      class="px-4 py-1.5 rounded-lg bg-[#1B1B1B] text-[#E8D9B0] font-stencil text-sm"
+                    >
+                      ${t('joinRoom')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3 bg-[#F7EED7] p-3 rounded-xl border border-[#6B5B3E]">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[10px] font-bold uppercase text-[#1B1B1B]">🏆 ${t('leaderboardTitle')}</span>
+                  <button onclick="window.loadHumanLeaderboard && window.loadHumanLeaderboard()" class="text-[10px] font-bold text-[#6B5B3E] underline">Refresh</button>
+                </div>
+                <div class="flex flex-col gap-1 max-h-28 overflow-y-auto">
+                  ${lbRows}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      const playersHtml = state.online.connectedPlayers
+        .map(
+          (p, idx) => `
+          <div class="flex items-center justify-between px-3 py-2 rounded bg-[#FAF4E4] border border-[#6B5B3E]/40 text-xs">
+            <span class="font-bold">#${idx + 1} ${escapeHtml(p.name)}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-bold uppercase text-[#6B5B3E]">${p.isBot ? 'AI SUSPECT (UNRANKED)' : 'ONLINE'}</span>
+              ${
+                state.online.isHost && p.id !== state.online.myPlayerId
+                  ? `<button onclick="removeLobbyPlayer('${p.id}')" class="px-1.5 py-0.5 rounded bg-[#B3261E] text-white text-[9px] font-bold" title="Remove player">✕</button>`
+                  : ''
+              }
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      return `
+        <div class="flex flex-col justify-between flex-1 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <button onclick="leaveOnlineRoom()" class="text-xs font-bold text-[#B3261E] underline">← Leave Room</button>
+              <div class="flex items-center gap-1.5">
+                <button onclick="copyRoomInviteLink()" class="px-2 py-1 rounded bg-[#E8D9B0] border border-[#6B5B3E] text-[10px] font-bold text-[#1B1B1B]">
+                  🔗 Share Link
+                </button>
+                <div class="px-2.5 py-1 rounded bg-[#1B1B1B] text-[#E8D9B0] text-xs font-bold">
+                  CODE: ${escapeHtml(state.online.roomCode)}
+                </div>
+              </div>
+            </div>
+
+            <div class="text-xs font-bold uppercase text-[#4A3E2A] mb-1">
+              CONNECTED SUSPECTS (${state.online.connectedPlayers.length}/8)
+            </div>
+            <div class="flex flex-col gap-1.5 max-h-40 overflow-y-auto">
+              ${playersHtml}
+            </div>
+
+            ${
+              state.online.isHost && state.online.connectedPlayers.length < 8
+                ? `
+              <button
+                onclick="addBotToOnlineRoom()"
+                class="mt-2 w-full py-1.5 rounded-lg bg-[#F4EAD0] border border-dashed border-[#6B5B3E] text-[11px] font-bold text-[#4A3E2A]"
+              >
+                + Add AI Suspect (Solo Practice • Unranked)
+              </button>
+            `
+                : ''
+            }
+          </div>
+
+          ${
+            state.online.isHost
+              ? `
+            <button
+              onclick="startOnlineMatch()"
+              class="w-full py-3 rounded-xl bg-[#B3261E] text-white font-stencil text-sm tracking-wider shadow-lg ${
+                state.online.connectedPlayers.length < 4 ? 'opacity-50' : ''
+              }"
+            >
+              ${t('startOnlineMatch')}
+            </button>
+          `
+              : `
+            <div class="p-2.5 rounded-xl bg-[#F4EAD0] border border-[#6B5B3E] text-center text-xs font-bold text-[#4A3E2A]">
+              Waiting for Room Host to deal chits...
+            </div>
+          `
+          }
+        </div>
+      `;
+    }
+
+    function renderHowToPlayScreen() {
+      const panel = HOW_TO_PLAY_PANELS[state.guidePanel] || HOW_TO_PLAY_PANELS[0];
+      return `
+        <div class="flex flex-col justify-between flex-1">
+          <div>
+            <button onclick="goHome()" class="text-xs font-bold text-[#6B5B3E] underline mb-2">${t('backHome')}</button>
+            <div class="text-xs font-bold text-[#B3261E]">${panel.step}</div>
+            <h2 class="font-stencil text-xl text-[#1B1B1B] mt-1">
+              ${state.lang === 'ml' ? panel.titleMl : panel.titleEn}
+            </h2>
+
+            <div class="mt-3 p-4 rounded-xl bg-[#FAF4E4] border-2 border-[#6B5B3E] text-sm leading-relaxed text-[#1B1B1B]">
+              ${state.lang === 'ml' ? panel.bodyMl : panel.bodyEn}
+            </div>
+
+            <div class="mt-3 grid grid-cols-2 gap-1.5 text-[11px]">
+              ${ROLES_CATALOG.map(
+                (r) => `
+                <div class="px-2 py-1 rounded bg-[#F4EAD0] border border-[#6B5B3E]/40 flex justify-between">
+                  <span>${r.badge} ${state.lang === 'ml' ? r.nameMl : r.nameEn}</span>
+                  <span class="font-bold">${state.settings.rolePoints[r.id]}</span>
+                </div>
+              `
+              ).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 mt-4">
+            <button
+              onclick="stepGuide(-1)"
+              ${state.guidePanel === 0 ? 'disabled' : ''}
+              class="flex-1 py-2.5 rounded-xl bg-[#F4EAD0] border border-[#6B5B3E] font-stencil text-xs disabled:opacity-40"
+            >
+              ← BACK
+            </button>
+            <button
+              onclick="stepGuide(1)"
+              class="flex-1 py-2.5 rounded-xl bg-[#1B1B1B] text-[#E8D9B0] font-stencil text-xs"
+            >
+              ${state.guidePanel < HOW_TO_PLAY_PANELS.length - 1 ? 'NEXT →' : 'DONE ✓'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function stepGuide(dir) {
+      SoundFX.playTap();
+      const next = state.guidePanel + dir;
+      if (next >= HOW_TO_PLAY_PANELS.length) {
+        goHome();
+      } else if (next >= 0) {
+        state.guidePanel = next;
+        render();
+      }
+    }
+
+    function renderStoryScreen() {
+      const page = STORY_PAGES[state.storyPage] || STORY_PAGES[0];
+      return `
+        <div class="flex flex-col justify-between flex-1">
+          <div>
+            <button onclick="goHome()" class="text-xs font-bold text-[#6B5B3E] underline mb-2">${t('backHome')}</button>
+            <div class="rubber-stamp text-[10px] mb-2">${page.page}</div>
+            <h2 class="font-stencil text-xl text-[#1B1B1B]">
+              ${state.lang === 'ml' ? page.titleMl : page.titleEn}
+            </h2>
+
+            <div class="mt-3 p-4 rounded-xl bg-[#FAF4E4] border-2 border-[#6B5B3E] text-sm leading-relaxed text-[#1B1B1B] shadow-inner">
+              ${state.lang === 'ml' ? page.bodyMl : page.bodyEn}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 mt-4">
+            <button
+              onclick="stepStory(-1)"
+              ${state.storyPage === 0 ? 'disabled' : ''}
+              class="flex-1 py-2.5 rounded-xl bg-[#F4EAD0] border border-[#6B5B3E] font-stencil text-xs disabled:opacity-40"
+            >
+              ← PREV SHEET
+            </button>
+            <button
+              onclick="stepStory(1)"
+              class="flex-1 py-2.5 rounded-xl bg-[#1B1B1B] text-[#E8D9B0] font-stencil text-xs"
+            >
+              ${state.storyPage < STORY_PAGES.length - 1 ? 'NEXT SHEET →' : 'CLOSE FILE ✓'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function stepStory(dir) {
+      SoundFX.playTap();
+      const next = state.storyPage + dir;
+      if (next >= STORY_PAGES.length) {
+        goHome();
+      } else if (next >= 0) {
+        state.storyPage = next;
+        render();
+      }
+    }
+
+    function renderSettingsScreen() {
+      const roleInputs = ROLES_CATALOG.map(
+        (r) => `
+        <div class="flex items-center justify-between text-xs py-1 border-b border-[#6B5B3E]/25">
+          <span>${r.badge} ${r.nameEn} (${r.nameMl})</span>
+          <input
+            type="number"
+            step="50"
+            value="${state.settings.rolePoints[r.id]}"
+            onchange="updateRolePoint('${r.id}', this.value)"
+            class="w-20 px-2 py-1 rounded bg-white border border-[#6B5B3E] text-right font-bold"
+          />
+        </div>
+      `
+      ).join('');
+
+      return `
+        <div class="flex flex-col justify-between flex-1 gap-2 overflow-y-auto">
+          <div>
+            <button onclick="goHome()" class="text-xs font-bold text-[#6B5B3E] underline mb-2">${t('backHome')}</button>
+            <h2 class="font-stencil text-xl text-[#1B1B1B]">DOSSIER SETTINGS</h2>
+
+            <div class="mt-2 bg-[#FAF4E4] p-3 rounded-xl border border-[#6B5B3E] flex flex-col gap-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold">Language / ഭാഷ</span>
+                <button onclick="toggleLanguage()" class="px-3 py-1 rounded bg-[#1B1B1B] text-[#E8D9B0] font-bold">
+                  ${state.lang === 'en' ? 'English' : 'മലയാളം'}
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="font-bold">Thriller Investigation Music</span>
+                <button onclick="toggleMusicQuick(); render();" class="px-3 py-1 rounded bg-[#E8D9B0] border border-[#6B5B3E] font-bold">
+                  ${state.settings.music ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="font-bold">Sound Effects (Chits & Whistle)</span>
+                <button onclick="toggleSoundQuick(); render();" class="px-3 py-1 rounded bg-[#E8D9B0] border border-[#6B5B3E] font-bold">
+                  ${state.settings.sound ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="font-bold">Haptic Vibration</span>
+                <button onclick="toggleVibrationSetting()" class="px-3 py-1 rounded bg-[#E8D9B0] border border-[#6B5B3E] font-bold">
+                  ${state.settings.vibration ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="font-bold">Interrogation Timer</span>
+                <select onchange="updateTimerSetting(this.value)" class="px-2 py-1 rounded bg-white border border-[#6B5B3E] font-bold">
+                  ${[0, 30, 60, 90]
+                    .map(
+                      (sec) =>
+                        `<option value="${sec}" ${state.settings.timerSeconds === sec ? 'selected' : ''}>${
+                          sec === 0 ? 'OFF' : sec + 's'
+                        }</option>`
+                    )
+                    .join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="mt-2 bg-[#FAF4E4] p-3 rounded-xl border border-[#6B5B3E]">
+              <div class="text-[10px] font-bold uppercase text-[#4A3E2A] mb-1">ROLE POINTS PER ROUND</div>
+              <div class="max-h-36 overflow-y-auto pr-1">
+                ${roleInputs}
+              </div>
+            </div>
+          </div>
+
+          <button
+            onclick="resetAllSavedData()"
+            class="w-full py-2.5 rounded-xl bg-[#B3261E] text-white font-stencil text-xs tracking-wider"
+          >
+            RESET ALL SAVED DATA
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleVibrationSetting() {
+      state.settings.vibration = !state.settings.vibration;
+      savePersistedState();
+      render();
+    }
+
+    function updateTimerSetting(val) {
+      state.settings.timerSeconds = Number(val) || 0;
+      savePersistedState();
+    }
+
+    function updateRolePoint(roleId, val) {
+      state.settings.rolePoints[roleId] = Math.max(0, Number(val) || 0);
+      savePersistedState();
+    }
+
+    function resetAllSavedData() {
+      try { localStorage.removeItem('kp_case_file_v1'); } catch (e) {}
+      state.settings.rolePoints = {
+        raja: 1000,
+        rani: 800,
+        mantri: 600,
+        police: 500,
+        kallan: 0,
+        bhadan: 400,
+        sevakan: 300,
+        praja: 200
+      };
+      state.settings.timerSeconds = 60;
+      state.settings.sound = true;
+      state.settings.music = true;
+      state.settings.vibration = true;
+      showToast('Case file defaults restored.');
+      render();
+    }
+
+    /*************************************************************************
+     * 8. MASTER RENDER & PWA / INVITE LINK BOOTSTRAP
+     *************************************************************************/
+    function render() {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      updateHeaderBadges();
+      SoundFX.syncThrillerMusic();
+
+      switch (state.screen) {
+        case 'localSetup':
+          container.innerHTML = renderLocalSetupScreen();
+          break;
+        case 'deal':
+          container.innerHTML = renderDealScreen();
+          break;
+        case 'privacyCover':
+          container.innerHTML = renderPrivacyCoverScreen();
+          break;
+        case 'revealChit':
+          container.innerHTML = renderRevealChitScreen();
+          break;
+        case 'policeCall':
+          container.innerHTML = renderPoliceCallScreen();
+          break;
+        case 'accusation':
+          container.innerHTML = renderAccusationScreen();
+          break;
+        case 'verdict':
+          container.innerHTML = renderVerdictScreen();
+          break;
+        case 'scoreboard':
+          container.innerHTML = renderScoreboardScreen();
+          break;
+        case 'finalResults':
+          container.innerHTML = renderFinalResultsScreen();
+          break;
+        case 'onlineLobby':
+          container.innerHTML = renderOnlineLobbyScreen();
+          break;
+        case 'howToPlay':
+          container.innerHTML = renderHowToPlayScreen();
+          break;
+        case 'story':
+          container.innerHTML = renderStoryScreen();
+          break;
+        case 'settings':
+          container.innerHTML = renderSettingsScreen();
+          break;
+        case 'home':
+        default:
+          container.innerHTML = renderHomeScreen();
+          break;
+      }
+
+      renderRadioChatTable();
+    }
+
+    function setupPWAAndInviteLink() {
+      try {
+        const iconSvg =
+          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%23E8D9B0' stroke='%236B5B3E' stroke-width='10'/%3E%3Ctext x='96' y='84' font-family='monospace' font-weight='bold' font-size='32' fill='%231B1B1B' text-anchor='middle'%3EKP-001%3C/text%3E%3Crect x='26' y='102' width='140' height='46' rx='8' fill='none' stroke='%23B3261E' stroke-width='7' transform='rotate(-6 96 125)'/%3E%3Ctext x='96' y='134' font-family='sans-serif' font-weight='900' font-size='26' fill='%23B3261E' text-anchor='middle' transform='rotate(-6 96 125)'%3ESECRET%3C/text%3E%3C/svg%3E";
+        const manifest = {
+          name: 'Kallanum Policum (കള്ളനും പോലീസും)',
+          short_name: 'Kallanum Policum',
+          description: 'A Kerala Pass-and-Play & Online Mystery Party Game',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#2B2419',
+          theme_color: '#6B5B3E',
+          icons: [{ src: iconSvg, sizes: '192x192', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.getElementById('pwa-manifest-link');
+        if (link) link.href = URL.createObjectURL(blob);
+      } catch (e) {}
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const roomParam = params.get('room');
+        if (roomParam && roomParam.trim().length >= 4) {
+          state.online.prefillCode = roomParam.trim().toUpperCase().slice(0, 5);
+          state.screen = 'onlineLobby';
+        }
+      } catch (e) {}
+    }
+
+    function bootApp() {
+      loadPersistedState();
+      setupPWAAndInviteLink();
+      render();
+      SoundFX.syncThrillerMusic();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
