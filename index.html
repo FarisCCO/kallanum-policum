@@ -40,7 +40,8 @@
       limit,
       getDocs,
       serverTimestamp,
-      increment
+      increment,
+      deleteDoc
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     window.KPCloud = {
@@ -60,6 +61,7 @@
       getDocs,
       serverTimestamp,
       increment,
+      deleteDoc,
       getDb: () => window.KPCloud.db,
       getUser: () => window.KPCloud.user,
       getAppId: () => window.KPCloud.appId
@@ -1345,7 +1347,7 @@
         state.online.connectedPlayers = payload.connectedPlayers;
       }
       if (Array.isArray(payload.chatMessages)) {
-        state.online.chatMessages = payload.chatMessages;
+        mergeChat(payload.chatMessages);
       }
       if (payload.activeOnlineGame && payload.game) {
         state.online.activeOnlineGame = true;
@@ -1403,12 +1405,60 @@
           await cloud.setDoc(
             roomRef,
             {
-              ...payload,
+              ...JSON.parse(JSON.stringify(payload)),
               updatedAt: cloud.serverTimestamp()
             },
             { merge: true }
           );
         } catch (e) {}
+      }
+    }
+
+    function kpPath(cloud, segs) {
+      return ['artifacts', cloud.getAppId(), 'public', 'data', 'kp_rooms', ...segs];
+    }
+    function kpRef(cloud, ...segs) { return cloud.doc(cloud.getDb(), ...kpPath(cloud, segs)); }
+    function kpCol(cloud, ...segs) { return cloud.collection(cloud.getDb(), ...kpPath(cloud, segs)); }
+
+    function waitForCloud(timeoutMs = 8000) {
+      return new Promise((resolve) => {
+        const start = Date.now();
+        const tick = () => {
+          const c = window.KPCloud;
+          if (c && c.ready && c.getUser()) return resolve(true);
+          if (Date.now() - start > timeoutMs) return resolve(false);
+          setTimeout(tick, 200);
+        };
+        tick();
+      });
+    }
+
+    function mergeChat(list) {
+      if (!Array.isArray(list) || list.length === 0) return;
+      const known = new Set(state.online.chatMessages.map((m) => m.id));
+      let added = false;
+      list.forEach((m) => {
+        if (m && m.id && !known.has(m.id)) {
+          state.online.chatMessages.push(m);
+          known.add(m.id);
+          added = true;
+          if (m.sender !== state.online.myName) SoundFX.playWalkieTalkie(false);
+        }
+      });
+      if (added) {
+        state.online.chatMessages.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        renderRadioChatTable();
+      }
+    }
+
+    async function cloudSendChat(chat) {
+      const cloud = window.KPCloud;
+      if (!cloud || !cloud.ready || !cloud.getUser() || !state.online.roomCode) return;
+      chat.ts = chat.ts || Date.now();
+      try {
+        await cloud.setDoc(kpRef(cloud, state.online.roomCode, 'chat', chat.id), chat);
+      } catch (e) {
+        showToast('Message not delivered. Check your connection.');
       }
     }
 
@@ -1419,33 +1469,35 @@
       }
       const cloud = window.KPCloud;
       if (!cloud || !cloud.ready || !cloud.getUser()) return;
+      const unsubs = [];
+      const onErr = (e) => console.warn('KP sync error:', e);
 
-      const roomRef = cloud.doc(
-        cloud.getDb(),
-        'artifacts',
-        cloud.getAppId(),
-        'public',
-        'data',
-        'kp_rooms',
-        code
-      );
-      unsubscribeCloudRoom = cloud.onSnapshot(
-        roomRef,
-        (snap) => {
-          if (!snap.exists()) return;
-          const data = snap.data();
-          if (!state.online.isHost) {
-            applySyncedRoomPayload(data);
-          } else if (Array.isArray(data.connectedPlayers)) {
-            state.online.connectedPlayers = data.connectedPlayers;
-            if (Array.isArray(data.chatMessages)) {
-              state.online.chatMessages = data.chatMessages;
-            }
-            render();
-          }
-        },
-        () => {}
-      );
+      unsubs.push(cloud.onSnapshot(kpRef(cloud, code), (snap) => {
+        if (!snap.exists() || state.online.isHost) return;
+        applySyncedRoomPayload(snap.data());
+      }, onErr));
+
+      unsubs.push(cloud.onSnapshot(kpCol(cloud, code, 'chat'), (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push(d.data()));
+        mergeChat(list);
+      }, onErr));
+
+      if (state.online.isHost) {
+        unsubs.push(cloud.onSnapshot(kpCol(cloud, code, 'players'), (snap) => {
+          const humans = [];
+          snap.forEach((d) => {
+            const p = d.data();
+            humans.push({ id: p.id, uid: p.uid || '', name: p.name, isBot: false });
+          });
+          const bots = state.online.connectedPlayers.filter((p) => p.isBot);
+          state.online.connectedPlayers = [...humans, ...bots].slice(0, 8);
+          broadcastRoomState();
+          render();
+        }, onErr));
+      }
+
+      unsubscribeCloudRoom = () => unsubs.forEach((u) => { try { u(); } catch (e) {} });
     }
 
     async function createOnlineRoom() {
@@ -1454,10 +1506,26 @@
       state.online.myName = agentName;
       savePersistedState();
 
-      const code = 'KP' + Math.floor(100 + Math.random() * 900);
-      const myId = 'agent_' + Math.random().toString(36).slice(2, 8);
+      const ready = await waitForCloud();
+      if (!ready) {
+        showToast('Cannot reach the online service. Check your internet and reload.');
+        return;
+      }
       const cloud = window.KPCloud;
-      const myUid = cloud && cloud.getUser() ? cloud.getUser().uid : '';
+
+      let code = null;
+      for (let i = 0; i < 10 && !code; i++) {
+        const candidate = 'KP' + Math.floor(100 + Math.random() * 900);
+        const existing = await cloud.getDoc(kpRef(cloud, candidate));
+        if (!existing.exists()) code = candidate;
+      }
+      if (!code) {
+        showToast('Could not create a room. Please try again.');
+        return;
+      }
+
+      const myId = 'agent_' + Math.random().toString(36).slice(2, 8);
+      const myUid = cloud.getUser().uid;
 
       state.mode = 'online';
       state.online.roomCode = code;
@@ -1466,39 +1534,32 @@
       state.online.activeOnlineGame = false;
       state.online.statsRecordedForRound = 0;
       state.online.connectedPlayers = [{ id: myId, uid: myUid, name: agentName, isBot: false }];
-      state.online.chatMessages = [
-        {
-          id: 'sys_1',
+      state.online.chatMessages = [];
+
+      setupRoomChannel(code);
+      try {
+        await cloud.setDoc(kpRef(cloud, code), {
+          roomCode: code,
+          hostId: myId,
+          hostUid: myUid,
+          activeOnlineGame: false,
+          updatedAt: cloud.serverTimestamp()
+        });
+        await cloud.setDoc(kpRef(cloud, code, 'players', myId), {
+          id: myId, uid: myUid, name: agentName, isBot: false, joinedAt: Date.now()
+        });
+        subscribeToCloudRoom(code);
+        const sys = {
+          id: 'sys_open_' + code,
           sender: 'DISPATCH',
           text: `Channel ${code} secured. Waiting for 4–8 suspects.`,
           time: getNowTimestamp(),
           isAudio: false
-        }
-      ];
-
-      setupRoomChannel(code);
-
-      if (cloud && cloud.ready && cloud.getUser()) {
-        try {
-          const roomRef = cloud.doc(
-            cloud.getDb(),
-            'artifacts',
-            cloud.getAppId(),
-            'public',
-            'data',
-            'kp_rooms',
-            code
-          );
-          await cloud.setDoc(roomRef, {
-            roomCode: code,
-            hostId: myId,
-            connectedPlayers: state.online.connectedPlayers,
-            chatMessages: state.online.chatMessages,
-            activeOnlineGame: false,
-            updatedAt: cloud.serverTimestamp()
-          });
-          subscribeToCloudRoom(code);
-        } catch (e) {}
+        };
+        state.online.chatMessages.push(sys);
+        cloudSendChat(sys);
+      } catch (e) {
+        showToast('Could not open room: ' + (e.code || e.message));
       }
 
       SoundFX.playWalkieTalkie(true);
@@ -1511,73 +1572,78 @@
       const agentName = (nameInput ? nameInput.value.trim() : state.online.myName) || 'Agent Dev';
       const code = (codeInput ? codeInput.value.trim().toUpperCase() : '').replace(/[^A-Z0-9]/g, '');
 
-      if (code.length < 4) {
-        showToast('Enter a valid 5-character room code (e.g. KP123)');
+      if (code.length < 5) {
+        showToast('Enter a valid room code (e.g. KP123)');
         return;
       }
 
-      state.online.myName = agentName;
-      savePersistedState();
-
-      const myId = 'agent_' + Math.random().toString(36).slice(2, 8);
+      const ready = await waitForCloud();
+      if (!ready) {
+        showToast('Cannot reach the online service. Check your internet and reload.');
+        return;
+      }
       const cloud = window.KPCloud;
-      const myUid = cloud && cloud.getUser() ? cloud.getUser().uid : '';
 
-      state.mode = 'online';
-      state.online.roomCode = code;
-      state.online.myPlayerId = myId;
-      state.online.isHost = false;
-      state.online.activeOnlineGame = false;
-      state.online.connectedPlayers = [{ id: myId, uid: myUid, name: agentName, isBot: false }];
-      state.online.chatMessages = [
-        {
-          id: 'sys_join_' + Date.now(),
+      try {
+        const roomSnap = await cloud.getDoc(kpRef(cloud, code));
+        if (!roomSnap.exists()) {
+          showToast(`Room ${code} not found. Check the code with the host.`);
+          return;
+        }
+
+        const myUid = cloud.getUser().uid;
+        const playersSnap = await cloud.getDocs(kpCol(cloud, code, 'players'));
+        const players = [];
+        playersSnap.forEach((d) => players.push(d.data()));
+
+        const mine = players.find((p) => p.uid === myUid);
+        const nameTaken = players.some(
+          (p) => p.uid !== myUid && String(p.name).toLowerCase() === agentName.toLowerCase()
+        );
+        if (nameTaken) {
+          showToast('That agent name is already in this room. Pick another.');
+          return;
+        }
+        if (!mine && players.length >= 8) {
+          showToast('This room is full (8 players).');
+          return;
+        }
+
+        const myId = mine ? mine.id : 'agent_' + Math.random().toString(36).slice(2, 8);
+        await cloud.setDoc(kpRef(cloud, code, 'players', myId), {
+          id: myId, uid: myUid, name: agentName, isBot: false, joinedAt: Date.now()
+        });
+
+        state.online.myName = agentName;
+        savePersistedState();
+        state.mode = 'online';
+        state.online.roomCode = code;
+        state.online.myPlayerId = myId;
+        state.online.isHost = false;
+        state.online.activeOnlineGame = false;
+        state.online.connectedPlayers = [{ id: myId, uid: myUid, name: agentName, isBot: false }];
+        state.online.chatMessages = [];
+
+        setupRoomChannel(code);
+        subscribeToCloudRoom(code);
+        if (roomChannel) {
+          roomChannel.postMessage({ type: 'JOIN', id: myId, uid: myUid, name: agentName });
+        }
+
+        const joinMsg = {
+          id: 'sys_join_' + myId + '_' + Date.now(),
           sender: 'DISPATCH',
           text: `${agentName} tuned into frequency ${code}.`,
           time: getNowTimestamp(),
           isAudio: false
-        }
-      ];
-
-      setupRoomChannel(code);
-
-      if (cloud && cloud.ready && cloud.getUser()) {
-        try {
-          const roomRef = cloud.doc(
-            cloud.getDb(),
-            'artifacts',
-            cloud.getAppId(),
-            'public',
-            'data',
-            'kp_rooms',
-            code
-          );
-          const snap = await cloud.getDoc(roomRef);
-          if (snap.exists()) {
-            const data = snap.data();
-            const existing = Array.isArray(data.connectedPlayers) ? [...data.connectedPlayers] : [];
-            const existingMatch = existing.find(
-              (p) => (myUid && p.uid === myUid) || p.name.toLowerCase() === agentName.toLowerCase()
-            );
-            if (existingMatch) {
-              state.online.myPlayerId = existingMatch.id;
-            } else if (existing.length < 8) {
-              existing.push({ id: myId, uid: myUid, name: agentName, isBot: false });
-              await cloud.updateDoc(roomRef, {
-                connectedPlayers: existing,
-                updatedAt: cloud.serverTimestamp()
-              });
-            }
-          }
-          subscribeToCloudRoom(code);
-        } catch (e) {
-          console.warn('Cloud room join fallback:', e);
-        }
+        };
+        state.online.chatMessages.push(joinMsg);
+        cloudSendChat(joinMsg);
+      } catch (e) {
+        showToast('Could not join: ' + (e.code || e.message));
+        return;
       }
 
-      if (roomChannel) {
-        roomChannel.postMessage({ type: 'JOIN', id: myId, uid: myUid, name: agentName });
-      }
       SoundFX.playWalkieTalkie(true);
       render();
     }
@@ -1618,9 +1684,7 @@
             'kp_rooms',
             state.online.roomCode
           );
-          await cloud.updateDoc(roomRef, {
-            connectedPlayers: state.online.connectedPlayers
-          });
+          await cloud.deleteDoc(kpRef(cloud, state.online.roomCode, 'players', playerId));
         } catch (e) {}
       }
       render();
@@ -1784,6 +1848,7 @@
       state.online.chatMessages.push(chatObj);
       SoundFX.playWalkieTalkie(true);
       if (roomChannel) roomChannel.postMessage({ type: 'CHAT', chat: chatObj });
+      cloudSendChat(chatObj);
       broadcastRoomState();
       renderRadioChatTable();
     }
@@ -1849,6 +1914,7 @@
       state.online.chatMessages.push(chatObj);
       SoundFX.playWalkieTalkie(false);
       if (roomChannel) roomChannel.postMessage({ type: 'CHAT', chat: chatObj });
+      cloudSendChat(chatObj);
       broadcastRoomState();
       renderRadioChatTable();
     }
