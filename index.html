@@ -1355,7 +1355,9 @@
         state.game.players = payload.game.players;
         state.game.accusedId = payload.game.accusedId;
         state.game.caught = payload.game.caught;
-        if (payload.screen && payload.screen !== 'deal') {
+        state.game.tableChits = payload.game.tableChits || [];
+        state.game.revealIndex = payload.game.revealIndex ?? 0;
+        if (payload.screen) {
           state.screen = payload.screen;
         }
       }
@@ -1375,7 +1377,9 @@
               totalRounds: state.game.totalRounds,
               players: state.game.players,
               accusedId: state.game.accusedId,
-              caught: state.game.caught
+              caught: state.game.caught,
+              tableChits: state.game.tableChits,
+              revealIndex: state.game.revealIndex
             }
           : null
       };
